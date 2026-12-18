@@ -21,7 +21,7 @@ describe('Aggregation N+1 Fix - Pressure Tests', () => {
   let registry: Registry;
 
   beforeAll(async () => {
-    sequelize = new Sequelize('sqlite::memory:', {
+    sequelize = new Sequelize({ dialect: 'sqlite', storage: ':memory:',
       logging: false
     });
 

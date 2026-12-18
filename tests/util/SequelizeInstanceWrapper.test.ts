@@ -21,7 +21,7 @@ interface TestItem extends Item<'test'> {
 }
 
 beforeEach(async () => {
-  sequelize = new Sequelize('sqlite::memory:', {
+  sequelize = new Sequelize({ dialect: 'sqlite', storage: ':memory:',
     logging: false
   });
 

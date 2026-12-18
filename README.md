@@ -20,6 +20,33 @@ fjell-lib-sequelize.SequelizeLibrary
 npm install @fjell/lib-sequelize @fjell/lib @fjell/registry sequelize
 ```
 
+### Dependency security
+
+Version 5 requires Node.js 22 or newer and uses sqlite3 6. This is a major
+SQLite driver upgrade; test native installation and your database workloads
+on every platform you support before upgrading.
+
+Sequelize 6 and sqlite3 6 currently bring transitive dependencies reported by
+`npm audit`. The overrides in this repository apply only to this repository;
+npm does not apply a dependency's overrides to consuming applications. npm
+applications can apply the following in their **root** `package.json`:
+
+```json
+{
+  "overrides": {
+    "sequelize": { "uuid": "^11.1.1" },
+    "tar": "^8.1.9"
+  }
+}
+```
+
+If you already use overrides or depend directly on either package, merge these
+settings with your existing configuration according to npm's override rules.
+The overrides replace transitive versions outside their declared ranges; test
+your installation and database operations, then run `npm audit --omit=dev`.
+Other package managers have their own override mechanisms. Monitor upstream
+updates and advisories rather than treating this as a permanent fix.
+
 ## Quick Start
 
 ### New SequelizeLibrary API (v4.4.12+)
