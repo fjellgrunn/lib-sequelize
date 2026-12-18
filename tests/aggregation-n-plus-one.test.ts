@@ -54,7 +54,7 @@ describe('Aggregation N+1 Prevention (Option C)', () => {
 
   beforeAll(async () => {
     // Create in-memory SQLite database
-    sequelize = new Sequelize('sqlite::memory:', {
+    sequelize = new Sequelize({ dialect: 'sqlite', storage: ':memory:',
       logging: false // Disable logging for cleaner test output
     });
 
@@ -254,7 +254,7 @@ describe('Aggregation N+1 Prevention (Option C)', () => {
 
   it('should handle cardinality: one aggregations', async () => {
     // Create a one-to-one relationship test
-    const sequelize3 = new Sequelize('sqlite::memory:', { logging: false });
+    const sequelize3 = new Sequelize({ dialect: 'sqlite', storage: ':memory:', logging: false });
     
     const UserModel = sequelize3.define('User', {
       id: { type: DataTypes.STRING, primaryKey: true },

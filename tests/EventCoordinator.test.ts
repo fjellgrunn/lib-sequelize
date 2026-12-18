@@ -1,8 +1,19 @@
-import { createEvents, populateEvents, removeEvents, updateEvents } from '../src/EventCoordinator';
+import { createEvents, extractEvents, populateEvents, removeEvents, updateEvents } from '../src/EventCoordinator';
 import { describe, expect, it } from 'vitest';
 
 describe('EventCoordinator', () => {
   describe('createEvents', () => {
+    it('fills each missing managed event without losing existing values', () => {
+      const created = new Date('2023-01-01');
+      const result = createEvents({ events: { created: { at: created } } } as any);
+      expect(result.events?.created.at).toBe(created);
+      expect(result.events?.updated.at).toBeInstanceOf(Date);
+      expect(result.events?.deleted.at).toBeNull();
+      const missingCreated = createEvents({ events: { updated: { at: created }, deleted: { at: null } } } as any);
+      expect(missingCreated.events?.created.at).toBeInstanceOf(Date);
+      expect(missingCreated.events?.updated.at).toBe(created);
+    });
+
     it('should create events for item without existing events', () => {
       const item = {
         id: '123',
@@ -105,6 +116,17 @@ describe('EventCoordinator', () => {
       expect(result.events?.created.at).toBe(createdAt);
       expect(result.events?.updated.at).toBe(updatedAt);
       expect(result.events?.deleted.at).toBeNull();
+    });
+  });
+
+  describe('extractEvents', () => {
+    it('copies populated event timestamps and leaves absent values untouched', () => {
+      const created = new Date('2023-01-01');
+      const updated = new Date('2023-01-02');
+      const deleted = new Date('2023-01-03');
+      const item = { events: { created: { at: created }, updated: { at: updated }, deleted: { at: deleted } } };
+      expect(extractEvents(item)).toMatchObject({ createdAt: created, updatedAt: updated, deletedAt: deleted });
+      expect(extractEvents({})).toEqual({});
     });
   });
 
