@@ -28,6 +28,12 @@ jobs:
       - run: npm run lint
       - run: npm run build
       - run: npm run test
+      - name: Packed consumer type checks
+        if: runner.os == 'Linux'
+        shell: bash
+        env:
+          TMPDIR: ${{ runner.temp }}
+        run: bash tests/packed-types/run.sh
 
       - uses: codecov/codecov-action@v5
         with:
