@@ -1,6 +1,6 @@
 {
   "name": "@fjell/lib-sequelize",
-  "version": "5.0.0",
+  "version": "5.1.0",
   "license": "Apache-2.0",
   "keywords": [
     "library",
@@ -41,18 +41,24 @@
     "docs:test": "cd docs && npm run test"
   },
   "dependencies": {
-    "@fjell/core": "^4.4.82",
-    "@fjell/lib": "^4.4.92",
-    "@fjell/logging": "^4.4.75",
-    "@fjell/registry": "^4.4.89",
-    "@fjell/types": "^4.4.11",
-    "@fjell/validation": "^4.4.8",
+    "@fjell/core": "5.0.0",
+    "@fjell/lib": "5.0.0",
+    "@fjell/logging": "5.0.0",
+    "@fjell/registry": "5.0.0",
+    "@fjell/types": "5.0.0",
+    "@fjell/validation": "5.0.0",
     "dayjs": "^1.11.21",
     "deepmerge": "^4.3.1",
-    "sequelize": "^6.37.8",
+    "sequelize": "^6.37.8"
+  },
+  "peerDependencies": {
     "sqlite3": "^6.0.1"
   },
+  "peerDependenciesMeta": {
+    "sqlite3": { "optional": true }
+  },
   "devDependencies": {
+    "sqlite3": "^6.0.1",
     "@eslint/eslintrc": "^3.3.5",
     "@eslint/js": "^9.39.4",
     "@fjell/common-config": "^1.1.41",
