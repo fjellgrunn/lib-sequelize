@@ -1,10 +1,10 @@
 import { Coordinate, Item } from "@fjell/types";
-import { Options } from "./Options";
-import { Registry as LocalRegistry } from "./Registry";
+import { Options } from "./Options.js";
+import { Registry as LocalRegistry } from "./Registry.js";
 import { InstanceFactory as BaseInstanceFactory, Registry as BaseRegistry, RegistryHub } from "@fjell/registry";
-import { createSequelizeLibrary, SequelizeLibrary } from "./SequelizeLibrary";
+import { createSequelizeLibrary, SequelizeLibrary } from "./SequelizeLibrary.js";
 import { ModelStatic } from "sequelize";
-import SequelizeLogger from "./logger";
+import SequelizeLogger from "./logger.js";
 
 const logger = SequelizeLogger.get("InstanceFactory");
 

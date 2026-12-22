@@ -2,15 +2,15 @@
 import { Coordinate, Item } from "@fjell/types";
 
 import * as Library from "@fjell/lib";
-import { Registry } from "./Registry";
-import { getAllOperation } from "./ops/all";
-import { getCreateOperation } from "./ops/create";
-import { getFindOperation } from "./ops/find";
-import { getGetOperation } from "./ops/get";
-import { getOneOperation } from "./ops/one";
-import { getRemoveOperation } from "./ops/remove";
-import { getUpdateOperation } from "./ops/update";
-import { getUpsertOperation } from "./ops/upsert";
+import { Registry } from "./Registry.js";
+import { getAllOperation } from "./ops/all.js";
+import { getCreateOperation } from "./ops/create.js";
+import { getFindOperation } from "./ops/find.js";
+import { getGetOperation } from "./ops/get.js";
+import { getOneOperation } from "./ops/one.js";
+import { getRemoveOperation } from "./ops/remove.js";
+import { getUpdateOperation } from "./ops/update.js";
+import { getUpsertOperation } from "./ops/upsert.js";
 import { ModelStatic } from "sequelize";
 
 export const createOperations = <
@@ -25,7 +25,7 @@ export const createOperations = <
   models: Array<ModelStatic<any>>,
   coordinate: Coordinate<S, L1, L2, L3, L4, L5>,
   registry: Registry,
-  options: import('./Options').Options<V, S, L1, L2, L3, L4, L5>
+  options: import('./Options.js').Options<V, S, L1, L2, L3, L4, L5>
 ): Library.Operations<V, S, L1, L2, L3, L4, L5> => {
 
   // Create a definition-like object for backward compatibility with existing operation functions

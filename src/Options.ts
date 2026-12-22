@@ -1,13 +1,13 @@
 import * as Library from '@fjell/lib';
 import { ComKey, Item, LocKeyArray, PriKey } from '@fjell/types';
-import { SequelizeReferenceDefinition } from './processing/ReferenceBuilder';
-import { DirectSaveBehavior } from './util/SequelizeInstanceWrapper';
+import { SequelizeReferenceDefinition } from './processing/ReferenceBuilder.js';
+import { DirectSaveBehavior } from './util/SequelizeInstanceWrapper.js';
 
 // Re-export AggregationDefinition from @fjell/lib for backwards compatibility
 export type { AggregationDefinition } from '@fjell/lib';
 
 // Export Sequelize-specific reference definition
-export type { SequelizeReferenceDefinition } from './processing/ReferenceBuilder';
+export type { SequelizeReferenceDefinition } from './processing/ReferenceBuilder.js';
 
 /**
  * Sequelize-specific Options that uses SequelizeReferenceDefinition

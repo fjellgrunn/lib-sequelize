@@ -1,1 +1,1 @@
-export * from './SequelizeLibrary';
+export * from './SequelizeLibrary.js';

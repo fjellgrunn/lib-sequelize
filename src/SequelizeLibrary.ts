@@ -1,16 +1,16 @@
 
 import * as Library from '@fjell/lib';
 import { Coordinate, Item } from '@fjell/types';
-import { Registry } from './Registry';
-import { createOperations } from './Operations';
+import { Registry } from './Registry.js';
+import { createOperations } from './Operations.js';
 import { ModelStatic } from 'sequelize';
-import { Options } from './Options';
-import SequelizeLogger from './logger';
+import { Options } from './Options.js';
+import SequelizeLogger from './logger.js';
 import {
   hasHooksDefined,
   SequelizeWrapperConfig,
   wrapSequelizeModels
-} from './util/SequelizeInstanceWrapper';
+} from './util/SequelizeInstanceWrapper.js';
 
 const logger = SequelizeLogger.get("SequelizeLibrary");
 

@@ -4,21 +4,21 @@ import { ComKey, Item, PriKey, UpdateMethod, UpdateOptions } from "@fjell/types"
 import { abbrevIK, createUpdateWrapper, isComKey, isPriKey } from "@fjell/core";
 import { validateKeys } from "@fjell/validation";
 
-import { Definition } from "../Definition";
-import { extractEvents, removeEvents } from "../EventCoordinator";
-import { removeKey } from "../KeyMaster";
-import LibLogger from '../logger';
-import { processRow } from "../RowProcessor";
+import { Definition } from "../Definition.js";
+import { extractEvents, removeEvents } from "../EventCoordinator.js";
+import { removeKey } from "../KeyMaster.js";
+import LibLogger from '../logger.js';
+import { processRow } from "../RowProcessor.js";
 
 import * as Library from "@fjell/lib";
 import { NotFoundError } from "@fjell/core";
 import { ModelStatic, Op } from "sequelize";
-import { buildRelationshipPath } from "../util/relationshipUtils";
-import { stringifyJSON } from "../util/general";
-import { transformSequelizeError } from "../errors/sequelizeErrorHandler";
-import { removeRefsFromSequelizeItem } from "../processing/RefsAdapter";
-import { removeAggsFromItem } from "../processing/AggsAdapter";
-import { queryMetrics } from "../metrics/QueryMetrics";
+import { buildRelationshipPath } from "../util/relationshipUtils.js";
+import { stringifyJSON } from "../util/general.js";
+import { transformSequelizeError } from "../errors/sequelizeErrorHandler.js";
+import { removeRefsFromSequelizeItem } from "../processing/RefsAdapter.js";
+import { removeAggsFromItem } from "../processing/AggsAdapter.js";
+import { queryMetrics } from "../metrics/QueryMetrics.js";
 
 const logger = LibLogger.get('sequelize', 'ops', 'update');
 

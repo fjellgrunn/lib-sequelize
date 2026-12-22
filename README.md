@@ -66,7 +66,7 @@ cover optional drivers.
 ### New SequelizeLibrary API (v4.4.12+)
 
 ```typescript
-import { createRegistry } from '@fjell/registry';
+import { createRegistry } from '@fjell/lib';
 import { createSequelizeLibrary, SequelizeLibrary } from '@fjell/lib-sequelize';
 import { User } from './models/User'; // Your Sequelize model
 

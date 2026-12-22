@@ -3,9 +3,9 @@
 import { AllItemTypeArrays, Item } from "@fjell/types";
 import { Model } from "sequelize";
 
-import LibLogger from "./logger";
-import { addKey } from "./KeyMaster";
-import { AggregationDefinition, SequelizeReferenceDefinition } from "./Options";
+import LibLogger from "./logger.js";
+import { addKey } from "./KeyMaster.js";
+import { AggregationDefinition, SequelizeReferenceDefinition } from "./Options.js";
 import * as Library from "@fjell/lib";
 import {
   buildAggregation,
@@ -13,11 +13,11 @@ import {
   createOperationContext,
   OperationContext
 } from "@fjell/lib";
-import { stringifyJSON } from "./util/general";
-import { populateEvents } from "./EventCoordinator";
-import { buildSequelizeReference } from "./processing/ReferenceBuilder";
-import { addRefsToSequelizeItem } from "./processing/RefsAdapter";
-import { addAggsToItem } from "./processing/AggsAdapter";
+import { stringifyJSON } from "./util/general.js";
+import { populateEvents } from "./EventCoordinator.js";
+import { buildSequelizeReference } from "./processing/ReferenceBuilder.js";
+import { addRefsToSequelizeItem } from "./processing/RefsAdapter.js";
+import { addAggsToItem } from "./processing/AggsAdapter.js";
 
 const logger = LibLogger.get('sequelize', 'RowProcessor');
 

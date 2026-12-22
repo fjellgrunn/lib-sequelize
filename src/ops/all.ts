@@ -5,19 +5,19 @@ import { AllMethod, AllOperationResult, AllOptions, Item, ItemQuery, LocKeyArray
 import { createAllWrapper } from "@fjell/core";
 import { validateKeys } from "@fjell/validation";
 
-import { addAggregationIncludes, addReferenceIncludes, buildQuery } from "../QueryBuilder";
+import { addAggregationIncludes, addReferenceIncludes, buildQuery } from "../QueryBuilder.js";
 
-import { Definition } from "../Definition";
+import { Definition } from "../Definition.js";
 import * as Library from "@fjell/lib";
-import { processRow } from "../RowProcessor";
+import { processRow } from "../RowProcessor.js";
 import { ModelStatic, Op } from "sequelize";
-import { buildRelationshipPath } from "../util/relationshipUtils";
-import { contextManager } from "../RowProcessor";
-import { transformSequelizeError } from "../errors/sequelizeErrorHandler";
+import { buildRelationshipPath } from "../util/relationshipUtils.js";
+import { contextManager } from "../RowProcessor.js";
+import { transformSequelizeError } from "../errors/sequelizeErrorHandler.js";
 
-import { stringifyJSON } from "../util/general";
-import { queryMetrics } from "../metrics/QueryMetrics";
-import LibLogger from '../logger';
+import { stringifyJSON } from "../util/general.js";
+import { queryMetrics } from "../metrics/QueryMetrics.js";
+import LibLogger from '../logger.js';
 
 const logger = LibLogger.get('sequelize', 'ops', 'all');
 

@@ -1,7 +1,7 @@
 import { Item, ItemTypeArray } from '@fjell/types';
-import { createOptions, Options } from './Options';
-import LibLogger from './logger';
-import { createCoordinate } from './Coordinate';
+import { createOptions, Options } from './Options.js';
+import LibLogger from './logger.js';
+import { createCoordinate } from './Coordinate.js';
 
 const logger = LibLogger.get('lib-sequelize', 'Definition');
 
