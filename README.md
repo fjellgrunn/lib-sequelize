@@ -63,40 +63,38 @@ cover optional drivers.
 
 ## Quick Start
 
-### New SequelizeLibrary API (v4.4.12+)
+The following executable ESM example uses an in-memory SQLite database. Install
+`sqlite3` in your application and assess the driver risks and application-root
+mitigations described above before running it. The `isDeleted` field supports
+the default soft-delete behavior; removal marks the row rather than deleting it.
 
-```typescript
+```javascript
 import { createRegistry } from '@fjell/lib';
-import { createSequelizeLibrary, SequelizeLibrary } from '@fjell/lib-sequelize';
-import { User } from './models/User'; // Your Sequelize model
+import { createCoordinate, createOptions, createSequelizeLibrary } from '@fjell/lib-sequelize';
+import { Sequelize, DataTypes } from 'sequelize';
 
-// Create a SequelizeLibrary
-const userLibrary: SequelizeLibrary<UserItem, 'user'> = createSequelizeLibrary(
-  registry,
-  { keyType: 'user' },
-  [User], // Sequelize models
-  {
-    validators: {
-      email: (email) => email.includes('@')
-    },
-    hooks: {
-      beforeCreate: async (user) => {
-        user.createdAt = new Date();
-        return user;
-      }
-    }
-  }
-);
+const sequelize = new Sequelize({ dialect: 'sqlite', storage: ':memory:', logging: false });
+try {
+  const User = sequelize.define('User', {
+    id: { type: DataTypes.STRING, primaryKey: true },
+    name: { type: DataTypes.STRING, allowNull: false },
+    email: { type: DataTypes.STRING, allowNull: false },
+    isDeleted: { type: DataTypes.BOOLEAN, allowNull: false, defaultValue: false },
+  }, { timestamps: false });
+  await sequelize.sync();
 
-// Use the library
-const users = await userLibrary.operations.all({});
-const newUser = await userLibrary.operations.create({
-  name: 'Alice Johnson',
-  email: 'alice@example.com'
-});
-
-// Access Sequelize-specific features
-console.log('Available models:', userLibrary.models.map(m => m.name));
+  const userLibrary = createSequelizeLibrary(
+    createRegistry(), createCoordinate(['user']), [User], createOptions({})
+  );
+  await userLibrary.operations.create({ id: 'user-1', name: 'Alice Johnson', email: 'alice@example.com' });
+  const key = { kt: 'user', pk: 'user-1' };
+  console.log(await userLibrary.operations.get(key));
+  await userLibrary.operations.update(key, { name: 'Alice Smith' });
+  await userLibrary.operations.remove(key);
+  console.log('Soft-deleted:', (await User.findByPk('user-1')).get('isDeleted'));
+} finally {
+  await sequelize.close();
+}
 ```
 
 
