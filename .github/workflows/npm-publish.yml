@@ -1,25 +1,88 @@
-# This workflow will run tests using node and then publish a package to npm when a release is created
-# Uses npm Trusted Publishing (OIDC). Requires Node 24+ (npm >= 11.5.1).
-
+# Stable releases only; do not publish until the exact archive has independent approval.
 name: Node.js Package
-
 on:
   release:
-    types: [created]
-
+    types: [published]
 permissions:
-  contents: write
-  packages: write
-  id-token: write
-
+  contents: read
 jobs:
-
-  publish-npm:
+  prepare:
     runs-on: ubuntu-latest
+    outputs:
+      digest: ${{ steps.channel.outputs.digest }}
     steps:
       - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
       - uses: actions/setup-node@v4
         with:
-          node-version: 24
+          node-version: 24.24.0
+      - name: Verify stable release metadata and pin
+        id: channel
+        shell: bash
+        env:
+          RELEASE_TAG: ${{ github.event.release.tag_name }}
+          PRERELEASE: ${{ github.event.release.prerelease }}
+        run: |
+          version=$(node -p 'require("./package.json").version')
+          [[ "$PRERELEASE" == false && "$RELEASE_TAG" == "v$version" && "$GITHUB_REF" == "refs/tags/$RELEASE_TAG" ]]
+          node .github/scripts/check-stable-release.mjs
+          digest=$(node -p 'require("./.github/stable-artifact.json")[require("./package.json").version] || ""')
+          [[ "$digest" =~ ^[a-f0-9]{128}$ ]]
+          printf 'digest=%s\n' "$digest" >> "$GITHUB_OUTPUT"
+      - run: npm install --global npm@11.21.3 --ignore-scripts
       - run: npm ci
-      - run: npm publish --access public
+      - name: Build and verify archive without publishing credentials
+        shell: bash
+        env:
+          EXPECTED_SHA512: ${{ steps.channel.outputs.digest }}
+        run: |
+          umask 022
+          npm run clean
+          npm run build
+          npm test
+          npm audit --audit-level=high
+          npm run prepublishOnly --if-present
+          node .github/scripts/check-stable-release.mjs
+          destination="$RUNNER_TEMP/reviewed-package"
+          mkdir "$destination"
+          npm pack --ignore-scripts --pack-destination "$destination"
+          set -- "$destination"/*.tgz
+          [[ $# == 1 && -f "$1" ]]
+          printf '%s  %s\n' "$EXPECTED_SHA512" "$1" | sha512sum --check --strict
+      - uses: actions/upload-artifact@v4
+        with:
+          name: reviewed-package
+          path: ${{ runner.temp }}/reviewed-package/*.tgz
+          if-no-files-found: error
+          retention-days: 7
+  publish-stable:
+    needs: prepare
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24.24.0
+      - run: npm install --global npm@11.21.3 --ignore-scripts
+      - uses: actions/download-artifact@v4
+        with:
+          name: reviewed-package
+          path: ${{ runner.temp }}/reviewed-package
+      - name: Publish exact reviewed tarball
+        shell: bash
+        working-directory: ${{ runner.temp }}
+        env:
+          EXPECTED_SHA512: ${{ needs.prepare.outputs.digest }}
+        run: |
+          pin=$(node -p 'require(process.argv[1]+"/.github/stable-artifact.json")[require(process.argv[1]+"/package.json").version] || ""' "$GITHUB_WORKSPACE")
+          [[ "$pin" == "$EXPECTED_SHA512" ]]
+          set -- "$RUNNER_TEMP/reviewed-package"/*.tgz
+          [[ $# == 1 && -f "$1" && "$EXPECTED_SHA512" =~ ^[a-f0-9]{128}$ ]]
+          printf '%s  %s\n' "$EXPECTED_SHA512" "$1" | sha512sum --check --strict
+          npm publish "$1" --ignore-scripts --registry=https://registry.npmjs.org --access public --tag latest
