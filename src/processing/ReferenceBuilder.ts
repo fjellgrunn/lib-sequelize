@@ -1,6 +1,6 @@
 import { ComKey, Item, PriKey } from "@fjell/types";
 import type { OperationContext, Registry } from "@fjell/lib";
-import logger from "../logger";
+import logger from "../logger.js";
 
 /**
  * Sequelize-specific definition for a reference relationship.

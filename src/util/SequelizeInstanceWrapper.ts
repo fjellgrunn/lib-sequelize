@@ -1,5 +1,5 @@
 import { Model, ModelStatic } from 'sequelize';
-import LibLogger from '../logger';
+import LibLogger from '../logger.js';
 
 const logger = LibLogger.get('sequelize', 'instance-wrapper');
 

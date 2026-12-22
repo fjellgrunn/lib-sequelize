@@ -2,14 +2,14 @@
 import { ComKey, Item, LocKeyArray, PriKey, UpdateOptions, UpsertMethod } from "@fjell/types";
 import { createUpsertWrapper, isValidItemKey, NotFoundError } from "@fjell/core";
 
-import { Definition } from "../Definition";
-import logger from '../logger';
+import { Definition } from "../Definition.js";
+import logger from '../logger.js';
 import * as Library from "@fjell/lib";
 import { ModelStatic } from "sequelize";
-import { getGetOperation } from "./get";
-import { getUpdateOperation } from "./update";
-import { getCreateOperation } from "./create";
-import { stringifyJSON } from "../util/general";
+import { getGetOperation } from "./get.js";
+import { getUpdateOperation } from "./update.js";
+import { getCreateOperation } from "./create.js";
+import { stringifyJSON } from "../util/general.js";
 
 export const getUpsertOperation = <
   V extends Item<S, L1, L2, L3, L4, L5>,

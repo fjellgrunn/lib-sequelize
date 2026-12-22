@@ -1,2 +1,2 @@
-export { queryMetrics, QueryMetrics } from './QueryMetrics';
+export { queryMetrics, QueryMetrics } from './QueryMetrics.js';
 

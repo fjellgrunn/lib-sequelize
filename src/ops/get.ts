@@ -16,15 +16,15 @@ import {
 import { validateKeys } from '@fjell/validation';
 import * as Library from "@fjell/lib";
 import { ModelStatic } from "sequelize";
-import { Definition } from "../Definition";
-import { processRow } from "../RowProcessor";
-import { buildRelationshipPath } from "../util/relationshipUtils";
-import { contextManager } from "../RowProcessor";
-import { stringifyJSON } from "../util/general";
-import { transformSequelizeError } from "../errors/sequelizeErrorHandler";
-import { addAggregationIncludes, addReferenceIncludes } from "../QueryBuilder";
-import { queryMetrics } from "../metrics/QueryMetrics";
-import LibLogger from '../logger';
+import { Definition } from "../Definition.js";
+import { processRow } from "../RowProcessor.js";
+import { buildRelationshipPath } from "../util/relationshipUtils.js";
+import { contextManager } from "../RowProcessor.js";
+import { stringifyJSON } from "../util/general.js";
+import { transformSequelizeError } from "../errors/sequelizeErrorHandler.js";
+import { addAggregationIncludes, addReferenceIncludes } from "../QueryBuilder.js";
+import { queryMetrics } from "../metrics/QueryMetrics.js";
+import LibLogger from '../logger.js';
 
 const logger = LibLogger.get('sequelize', 'ops', 'get');
 

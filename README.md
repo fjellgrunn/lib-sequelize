@@ -22,67 +22,79 @@ npm install @fjell/lib-sequelize @fjell/lib @fjell/registry sequelize
 
 ### Dependency security
 
-Version 5 requires Node.js 22 or newer and uses sqlite3 6. This is a major
-SQLite driver upgrade; test native installation and your database workloads
-on every platform you support before upgrading.
+Version 5 requires Node.js 22 or newer. Starting with 5.1, SQLite is no
+longer installed as a runtime dependency: select and install the driver for
+**your** Sequelize dialect in your application. Existing SQLite users must
+explicitly supply a compatible `sqlite3` driver; PostgreSQL users supply `pg`
+and any other driver required by their Sequelize configuration. Validate your
+chosen driver, supported platforms, database migrations and operations before
+upgrading.
 
-Sequelize 6 and sqlite3 6 currently bring transitive dependencies reported by
-`npm audit`. The overrides in this repository apply only to this repository;
-npm does not apply a dependency's overrides to consuming applications. npm
-applications can apply the following in their **root** `package.json`:
+The upstream [node-sqlite3 repository](https://github.com/TryGhost/node-sqlite3)
+is archived. `sqlite3@6.0.1` resolves a vulnerable `tar` 7 dependency in an
+ordinary install; do not install it without assessing and mitigating that
+risk. Sequelize 6 also resolves an affected `uuid` version: the moderate
+[GHSA-w5hq-g745-h8pq](https://github.com/advisories/GHSA-w5hq-g745-h8pq)
+concerns insufficient bounds checks in the v3/v5/v6 APIs with supplied buffers.
+Sequelize's use of other UUID APIs is not a guarantee of safety for your
+application or its other dependencies.
+
+Repository overrides do **not** propagate to consumers. Independent testing of
+SQLite on Node 22 and 24 used the following application-root npm overrides,
+with SQLite CRUD, zero-ID duplicate protection and removal. This is an example
+of a tested configuration, not a blanket safety or compatibility guarantee:
 
 ```json
 {
   "overrides": {
-    "sequelize": { "uuid": "^11.1.1" },
-    "tar": "^8.1.9"
+    "sqlite3": { "tar": "^8.1.9" },
+    "sequelize": { "uuid": "^11.1.1" }
   }
 }
 ```
 
-If you already use overrides or depend directly on either package, merge these
-settings with your existing configuration according to npm's override rules.
-The overrides replace transitive versions outside their declared ranges; test
-your installation and database operations, then run `npm audit --omit=dev`.
-Other package managers have their own override mechanisms. Monitor upstream
-updates and advisories rather than treating this as a permanent fix.
+These replacements can fall outside upstream's declared dependency ranges.
+Merge them with any existing root overrides under npm's rules, test your own
+install and database workload, and run both `npm audit` and
+`npm audit --omit=dev` on the actual application and each dialect-driver
+graph. Other package managers have different mechanisms. Monitor upstream
+advisories and driver maintenance; an audit of the default graph does not
+cover optional drivers.
 
 ## Quick Start
 
-### New SequelizeLibrary API (v4.4.12+)
+The following executable ESM example uses an in-memory SQLite database. Install
+`sqlite3` in your application and assess the driver risks and application-root
+mitigations described above before running it. The `isDeleted` field supports
+the default soft-delete behavior; removal marks the row rather than deleting it.
 
-```typescript
-import { createRegistry } from '@fjell/registry';
-import { createSequelizeLibrary, SequelizeLibrary } from '@fjell/lib-sequelize';
-import { User } from './models/User'; // Your Sequelize model
+```javascript
+import { createRegistry } from '@fjell/lib';
+import { createCoordinate, createOptions, createSequelizeLibrary } from '@fjell/lib-sequelize';
+import { Sequelize, DataTypes } from 'sequelize';
 
-// Create a SequelizeLibrary
-const userLibrary: SequelizeLibrary<UserItem, 'user'> = createSequelizeLibrary(
-  registry,
-  { keyType: 'user' },
-  [User], // Sequelize models
-  {
-    validators: {
-      email: (email) => email.includes('@')
-    },
-    hooks: {
-      beforeCreate: async (user) => {
-        user.createdAt = new Date();
-        return user;
-      }
-    }
-  }
-);
+const sequelize = new Sequelize({ dialect: 'sqlite', storage: ':memory:', logging: false });
+try {
+  const User = sequelize.define('User', {
+    id: { type: DataTypes.STRING, primaryKey: true },
+    name: { type: DataTypes.STRING, allowNull: false },
+    email: { type: DataTypes.STRING, allowNull: false },
+    isDeleted: { type: DataTypes.BOOLEAN, allowNull: false, defaultValue: false },
+  }, { timestamps: false });
+  await sequelize.sync();
 
-// Use the library
-const users = await userLibrary.operations.all({});
-const newUser = await userLibrary.operations.create({
-  name: 'Alice Johnson',
-  email: 'alice@example.com'
-});
-
-// Access Sequelize-specific features
-console.log('Available models:', userLibrary.models.map(m => m.name));
+  const userLibrary = createSequelizeLibrary(
+    createRegistry(), createCoordinate(['user']), [User], createOptions({})
+  );
+  await userLibrary.operations.create({ id: 'user-1', name: 'Alice Johnson', email: 'alice@example.com' });
+  const key = { kt: 'user', pk: 'user-1' };
+  console.log(await userLibrary.operations.get(key));
+  await userLibrary.operations.update(key, { name: 'Alice Smith' });
+  await userLibrary.operations.remove(key);
+  console.log('Soft-deleted:', (await User.findByPk('user-1')).get('isDeleted'));
+} finally {
+  await sequelize.close();
+}
 ```
 
 

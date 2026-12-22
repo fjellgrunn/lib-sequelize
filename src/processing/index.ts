@@ -1,11 +1,11 @@
-export type { SequelizeReferenceDefinition } from './ReferenceBuilder';
-export { buildSequelizeReference, stripSequelizeReferenceItems } from './ReferenceBuilder';
-export type { ItemReference } from './RefsAdapter';
+export type { SequelizeReferenceDefinition } from './ReferenceBuilder.js';
+export { buildSequelizeReference, stripSequelizeReferenceItems } from './ReferenceBuilder.js';
+export type { ItemReference } from './RefsAdapter.js';
 export {
   addRefsToSequelizeItem,
   removeRefsFromSequelizeItem,
   buildKeyFromForeignKey,
   updateForeignKeysFromRefs,
   createRefsProxy
-} from './RefsAdapter';
+} from './RefsAdapter.js';
 

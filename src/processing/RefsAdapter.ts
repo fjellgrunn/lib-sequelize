@@ -14,8 +14,8 @@
 
 import { ComKey, Item, PriKey } from "@fjell/types";
 import { isComKey, isPriKey } from "@fjell/core";
-import { SequelizeReferenceDefinition } from "./ReferenceBuilder";
-import logger from "../logger";
+import { SequelizeReferenceDefinition } from "./ReferenceBuilder.js";
+import logger from "../logger.js";
 
 const libLogger = logger.get('sequelize', 'processing', 'RefsAdapter');
 

@@ -12,9 +12,9 @@ import { isCondition } from "@fjell/types";
 import { isComKey, isPriKey } from "@fjell/core";
 
 import { Association, ModelStatic, Op } from 'sequelize';
-import LibLogger from './logger';
-import { stringifyJSON } from './util/general';
-import { SequelizeReferenceDefinition } from './processing/ReferenceBuilder';
+import LibLogger from './logger.js';
+import { stringifyJSON } from './util/general.js';
+import { SequelizeReferenceDefinition } from './processing/ReferenceBuilder.js';
 import type { Registry } from '@fjell/lib';
 
 const logger = LibLogger.get('sequelize', 'QueryBuilder');

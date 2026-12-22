@@ -3,7 +3,7 @@ import {
   DuplicateError,
   ValidationError
 } from "@fjell/core";
-import LibLogger from '../logger';
+import LibLogger from '../logger.js';
 
 const logger = LibLogger.get('sequelize', 'errors', 'errorHandler');
 

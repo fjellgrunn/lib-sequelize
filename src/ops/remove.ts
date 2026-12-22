@@ -2,16 +2,16 @@
 import { ComKey, Item, PriKey, RemoveMethod } from "@fjell/types";
 import { abbrevIK, isComKey, isPriKey, isValidItemKey, createRemoveWrapper, NotFoundError } from "@fjell/core";
 
-import { Definition } from "../Definition";
-import { populateEvents } from "../EventCoordinator";
-import { addKey } from "../KeyMaster";
-import logger from '../logger';
+import { Definition } from "../Definition.js";
+import { populateEvents } from "../EventCoordinator.js";
+import { addKey } from "../KeyMaster.js";
+import logger from '../logger.js';
 import { ModelStatic } from "sequelize";
-import { buildRelationshipPath } from "../util/relationshipUtils";
-import { stringifyJSON } from "../util/general";
-import { transformSequelizeError } from "../errors/sequelizeErrorHandler";
-import { addRefsToSequelizeItem } from "../processing/RefsAdapter";
-import { queryMetrics } from "../metrics/QueryMetrics";
+import { buildRelationshipPath } from "../util/relationshipUtils.js";
+import { stringifyJSON } from "../util/general.js";
+import { transformSequelizeError } from "../errors/sequelizeErrorHandler.js";
+import { addRefsToSequelizeItem } from "../processing/RefsAdapter.js";
+import { queryMetrics } from "../metrics/QueryMetrics.js";
 
 const libLogger = logger.get('sequelize', 'ops', 'remove');
 

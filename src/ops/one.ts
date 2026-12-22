@@ -2,10 +2,10 @@
 import { Item, ItemQuery, LocKeyArray, OneMethod } from "@fjell/types";
 import { createOneWrapper } from "@fjell/core";
 
-import { Definition } from "../Definition";
-import logger from '../logger';
+import { Definition } from "../Definition.js";
+import logger from '../logger.js';
 import { ModelStatic } from "sequelize";
-import { getAllOperation } from "./all";
+import { getAllOperation } from "./all.js";
 import * as Library from "@fjell/lib";
 
 export const getOneOperation = <

@@ -15,7 +15,7 @@
 
 import { Item } from "@fjell/types";
 import { AggregationDefinition } from "@fjell/lib";
-import logger from "../logger";
+import logger from "../logger.js";
 
 const libLogger = logger.get('sequelize', 'processing', 'AggsAdapter');
 

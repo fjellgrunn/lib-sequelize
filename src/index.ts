@@ -1,18 +1,18 @@
-export * from './Definition';
-export * from './SequelizeLibrary';
-export * from './SequelizeLibraryFactory';
-export * from './Options';
-export * from './Operations';
-export * from './Registry';
-export * as Contained from './contained';
-export * as Primary from './primary';
+export * from './Definition.js';
+export * from './SequelizeLibrary.js';
+export * from './SequelizeLibraryFactory.js';
+export * from './Options.js';
+export * from './Operations.js';
+export * from './Registry.js';
+export * as Contained from './contained/index.js';
+export * as Primary from './primary/index.js';
 
 // Export sequelize-specific coordinate functionality
-export { createCoordinate, SCOPE_SEQUELIZE } from './Coordinate';
-export type { Coordinate } from './Coordinate';
+export { createCoordinate, SCOPE_SEQUELIZE } from './Coordinate.js';
+export type { Coordinate } from './Coordinate.js';
 
 // Export Sequelize-specific reference handling
-export * from './processing/ReferenceBuilder';
+export * from './processing/ReferenceBuilder.js';
 
 // Export Sequelize instance wrapper utilities
-export * from './util/SequelizeInstanceWrapper';
+export * from './util/SequelizeInstanceWrapper.js';
