@@ -1,4 +1,5 @@
 /* eslint-disable indent */
+import { checkWrite } from '../processing/WriteIdentity.js';
 import { ComKey, CreateMethod, Item, LocKeyArray, PriKey } from "@fjell/types";
 import { createCreateWrapper, isComKey, isPriKey } from "@fjell/core";
 import { validateKeys } from "@fjell/validation";
@@ -100,6 +101,7 @@ export const getCreateOperation = <
         locations: LocKeyArray<L1, L2, L3, L4, L5>,
       }
     ): Promise<V> => {
+      checkWrite(item, options?.key, options?.locations, models[0]?.primaryKeyAttribute, definition.options?.references);
       const constraints = options?.key
         ? `key: pk=${options.key.pk}, loc=[${isComKey(options.key)
           ? (options.key as ComKey<S, L1, L2, L3, L4, L5>).loc.map((l: any) => `${l.kt}=${l.lk}`).join(', ')

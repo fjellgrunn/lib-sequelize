@@ -1,6 +1,6 @@
 {
   "name": "@fjell/lib-sequelize",
-  "version": "5.1.0",
+  "version": "5.2.0",
   "license": "Apache-2.0",
   "keywords": [
     "library",
@@ -55,7 +55,9 @@
     "sqlite3": "^6.0.1"
   },
   "peerDependenciesMeta": {
-    "sqlite3": { "optional": true }
+    "sqlite3": {
+      "optional": true
+    }
   },
   "devDependencies": {
     "sqlite3": "^6.0.1",

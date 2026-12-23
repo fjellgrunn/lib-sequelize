@@ -1,4 +1,5 @@
 /* eslint-disable indent */
+import { checkWrite } from '../processing/WriteIdentity.js';
 import { ComKey, Item, LocKeyArray, PriKey, UpdateOptions, UpsertMethod } from "@fjell/types";
 import { createUpsertWrapper, isValidItemKey, NotFoundError } from "@fjell/core";
 
@@ -38,6 +39,7 @@ export const getUpsertOperation = <
       locations?: LocKeyArray<L1, L2, L3, L4, L5>,
       options?: UpdateOptions
     ): Promise<V> => {
+      checkWrite(item, key, locations, models[0]?.primaryKeyAttribute, definition.options?.references);
       if (!isValidItemKey(key)) {
         logger.error('Invalid key for upsert operation', {
           operation: 'upsert',

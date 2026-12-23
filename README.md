@@ -372,3 +372,55 @@ const user: User = await userLibrary.operations.create({
 - Check out `@fjell/lib-firestore` for Firestore integration
 - See `@fjell/lib` for core Library functionality
 - Read `@fjell/registry` for base coordination features
+
+## Authorized includes in custom finders
+
+A Sequelize join can be filtered, incomplete or visible to a different principal.
+By default a custom finder still uses the registered child library. To reuse
+a complete authorized aggregation, declare its name **for that finder**.
+
+```ts
+const options = createOptions<Team, "team">({
+  finders: { roster: findTeamsWithAuthorizedPlayers },
+  aggregations: [{ property: "players", kta: ["player", "team"], cardinality: "many" }],
+  finderIncludes: {
+    roster: {
+      players: {
+        authorized: true,
+        complete: true,
+        loadMany: loadAuthorizedPlayers
+      }
+    }
+  }
+})
+```
+
+`authorized: true` is an assertion by trusted application code. Never populate
+this configuration from request parameters. Apply the same authorization,
+projection and ordering rules in the finder and in the batch loader. Use
+`complete: false` for filtered or paged associations, or a predicate on the
+parent key if only certain groups are complete. A complete empty array is
+preserved and needs no follow-up read.
+
+`loadMany(parents)` receives distinct full parent keys in one call per
+aggregation and must return one `{ parent, items }` group per key, including
+empty arrays. Group order is immaterial. Each child must identify every
+owner using the association's foreign key and ancestor `<type>Id` attributes,
+or a matching Fjell `key.loc`. Use `ownerFields` in immediate-parent-first
+order for nonstandard column names. String and numeric IDs are distinct.
+With an explicit policy, a missing or mismatched group requires the loader.
+An omitted group, wrong owner or duplicate batch result fails the read.
+For a single association use zero or one child per group.
+
+### Write identity and hooks
+
+A target key, an item key, explicit foreign keys, populated references and
+ordered location columns must agree when supplied together. The adapter
+compares identifiers without coercion. Numeric zero is valid. An omitted
+reference leaves its column alone. Explicit null can detach an optional
+relationship, but cannot detach the owner of a contained record.
+
+The public library checks these claims before reading the previous row or
+running hooks. The adapter checks hook output again before persistence.
+An update hook can use `onChange(previous, current)` to compare the old and
+new rows. Application authorization and transactions remain necessary.

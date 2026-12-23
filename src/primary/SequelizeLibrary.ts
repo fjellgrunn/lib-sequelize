@@ -1,4 +1,5 @@
 
+import { guardWrites } from '../processing/WriteIdentity.js';
 import { Item } from '@fjell/types';
 import { Primary } from '@fjell/lib';
 import * as Library from '@fjell/lib';
@@ -68,7 +69,8 @@ export function createSequelizeLibrary<
   const operations = createOperations<V, S>(models, coordinate as any, registry, options as any);
 
   // Wrap operations for primary pattern
-  const wrappedOperations = Primary.wrapOperations(operations as any, options as any, coordinate as any, registry);
+  const wrappedOperations = Primary.wrapOperations<V, S>(operations as any, options as any, coordinate as any, registry);
+  guardWrites<V, S>(wrappedOperations, models[0]?.primaryKeyAttribute, options.references);
 
   return {
     coordinate,

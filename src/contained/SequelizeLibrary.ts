@@ -1,4 +1,5 @@
 
+import { guardWrites } from '../processing/WriteIdentity.js';
 import { Item, ItemTypeArray } from '@fjell/types';
 import { Contained } from '@fjell/lib';
 import * as Library from '@fjell/lib';
@@ -77,6 +78,7 @@ export function createSequelizeLibrary<
 
   // Wrap operations for contained pattern
   const wrappedOperations = Contained.wrapOperations(operations, options as any, coordinate, registry);
+  guardWrites<V, S, L1, L2, L3, L4, L5>(wrappedOperations, models[0]?.primaryKeyAttribute, options.references);
 
   return {
     coordinate,

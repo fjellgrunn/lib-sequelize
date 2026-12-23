@@ -4,9 +4,11 @@ import { createFindWrapper } from "@fjell/core";
 import { validateKeys } from "@fjell/validation";
 
 import { Definition } from "../Definition.js";
+import { addKey } from "../KeyMaster.js";
+import { prepareFinderIncludes } from "../processing/FinderIncludes.js";
 import { processRow } from "../RowProcessor.js";
 import * as Library from "@fjell/lib";
-import { ModelStatic } from "sequelize";
+import { Model, ModelStatic } from "sequelize";
 import { stringifyJSON } from "../util/general.js";
 import { transformSequelizeError } from "../errors/sequelizeErrorHandler.js";
 import LibLogger from '../logger.js';
@@ -79,25 +81,27 @@ export const getFindOperation = <
         }
 
         logger.trace(`[FIND] Executing finder '${finder}' on ${models[0].name} with params: ${stringifyJSON(params)}, locations: ${stringifyJSON(locs)}, options: ${stringifyJSON(findOptions)}`);
-            // Pass findOptions to finder - finder can opt-in by returning FindOperationResult, or return V[] for legacy behavior
-            const finderResult = await finderMethod(params, locs, findOptions);
+        const finderResult = await finderMethod(params, locs, findOptions);
+        const { finderIncludes } = definition.options;
+        const policies = finderIncludes && Object.hasOwn(finderIncludes, finder) ? finderIncludes[finder] : null;
 
-            // Helper function to process items
-            const processItems = async (items: any[]): Promise<V[]> => {
-              return (await Promise.all(items.map(async (row: any) => {
-                // For finders, we don't control the query, so we pass void 0 for includedAggregations
-                // The custom finder might have already loaded associations via INCLUDE
-                const processedRow = await processRow(row, definition.coordinate.kta, references || [], aggregations || [], registry, void 0, void 0);
-                return validateKeys(processedRow, definition.coordinate.kta);
-              })) as V[]);
-            };
+        // A custom query is opaque. Never infer completeness or authorization from column presence.
+        const processItems = async (items: V[]): Promise<V[]> => {
+          const rows = items as (V & Model)[];
+          const included = policies ? await prepareFinderIncludes(rows.map(row => {
+            const values = row.get({ plain: true });
+            const { key } = addKey(row, { ...values }, definition.coordinate.kta);
+            return { key, values };
+          }), locs, models[0], aggregations ?? [], policies) : null;
+          return Promise.all(rows.map(async (row, index) => {
+            const processed = await processRow(row, definition.coordinate.kta, references ?? [],
+              aggregations ?? [], registry, void 0, included?.[index]);
+            return validateKeys(processed, definition.coordinate.kta) as V;
+          }));
+        };
 
-            // Check if finder opted-in (returned FindOperationResult) or legacy (returned V[])
-            const isOptInResult = finderResult && typeof finderResult === 'object' && 'items' in finderResult && 'metadata' in finderResult;
-
-            if (isOptInResult) {
-              // Finder opted-in: process items and return FindOperationResult
-              const optInResult = finderResult as FindOperationResult<any>;
+        if (finderResult && typeof finderResult === 'object' && 'items' in finderResult && 'metadata' in finderResult) {
+          const optInResult = finderResult;
           const processedResults = optInResult.items && optInResult.items.length > 0
             ? await processItems(optInResult.items)
             : [];
@@ -115,8 +119,8 @@ export const getFindOperation = <
           ? await processItems(results)
           : [];
 
-                logger.debug(`[FIND] Legacy finder, found ${processedResults.length} ${models[0].name} records using finder '${finder}'`);
-                // Return as FindOperationResult - createFindWrapper will apply post-processing pagination
+        logger.debug(`[FIND] Legacy finder, found ${processedResults.length} ${models[0].name} records using finder '${finder}'`);
+        // Return as FindOperationResult - createFindWrapper will apply post-processing pagination
         return {
           items: processedResults,
           metadata: {

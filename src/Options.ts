@@ -1,10 +1,13 @@
 import * as Library from '@fjell/lib';
 import { ComKey, Item, LocKeyArray, PriKey } from '@fjell/types';
 import { SequelizeReferenceDefinition } from './processing/ReferenceBuilder.js';
+import type { FinderIncludes } from './processing/FinderIncludes.js';
 import { DirectSaveBehavior } from './util/SequelizeInstanceWrapper.js';
 
 // Re-export AggregationDefinition from @fjell/lib for backwards compatibility
 export type { AggregationDefinition } from '@fjell/lib';
+
+export type { FinderInclude, FinderIncludes, FinderParentKey } from './processing/FinderIncludes.js';
 
 // Export Sequelize-specific reference definition
 export type { SequelizeReferenceDefinition } from './processing/ReferenceBuilder.js';
@@ -23,6 +26,7 @@ export interface Options<
   L5 extends string = never
 > {
   hooks?: {
+    onChange?: NonNullable<Library.Options<V, S, L1, L2, L3, L4, L5>['hooks']>['onChange'];
     preCreate?: (
       item: Partial<Item<S, L1, L2, L3, L4, L5>>,
       options?:
@@ -71,6 +75,8 @@ export interface Options<
       key: PriKey<S> | ComKey<S, L1, L2, L3, L4, L5>,
     ) => Promise<boolean>;
   },
+  /** Trusted relationship policies keyed by finder name, then aggregation property. */
+  finderIncludes?: FinderIncludes;
   finders?: Record<string, Library.FinderMethod<V, S, L1, L2, L3, L4, L5>>,
   actions?: Record<string, Library.ActionMethod<V, S, L1, L2, L3, L4, L5>>,
   facets?: Record<string, Library.FacetMethod<V, S, L1, L2, L3, L4, L5>>,
@@ -101,7 +107,7 @@ export const createOptions = <
   L5 extends string = never
 >(sequelizeOptions?: Options<V, S, L1, L2, L3, L4, L5>): Options<V, S, L1, L2, L3, L4, L5> => {
   // Convert Sequelize options to Library options (excluding references which have different types)
-  const { references, deleteOnRemove, ...libCompatibleOptions } = sequelizeOptions || {};
+  const { references, finderIncludes, deleteOnRemove, ...libCompatibleOptions } = sequelizeOptions || {};
   
   // Create base options from Library
   const baseOptions = Library.createOptions(libCompatibleOptions as Library.Options<V, S, L1, L2, L3, L4, L5>);
@@ -109,6 +115,7 @@ export const createOptions = <
   // Return Sequelize options with Sequelize-specific references, aggregations, and deleteOnRemove
   return {
     ...baseOptions,
+    ...(finderIncludes && { finderIncludes }),
     references: references ?? [], // Keep Sequelize-specific references
     aggregations: baseOptions.aggregations ?? [], // Ensure aggregations is always present
     deleteOnRemove: deleteOnRemove ?? false, // Sequelize-specific option
