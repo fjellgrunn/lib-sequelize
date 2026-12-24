@@ -10,3 +10,26 @@ const library = createSequelizeLibrary<Person, 'person'>(registry, coordinate, [
 library.operations;
 // @ts-expect-error deleteOnRemove must be boolean
 createOptions<Person, 'person'>({ deleteOnRemove: 'yes' });
+
+createOptions<Person, 'person'>({
+  hooks: {
+    onChange(original, updated) {
+      const before: Person = original;
+      const after: Person = updated;
+      return void [before, after];
+    }
+  },
+  finderIncludes: {
+    roster: {
+      players: {
+        authorized: true,
+        complete: key => key.pk === 0,
+        loadMany: async parents => parents.map(parent => ({ parent, items: [] }))
+      }
+    }
+  }
+});
+createOptions<Person, 'person'>({
+  // @ts-expect-error an included relationship must be explicitly authorized
+  finderIncludes: { roster: { players: { complete: true } } }
+});

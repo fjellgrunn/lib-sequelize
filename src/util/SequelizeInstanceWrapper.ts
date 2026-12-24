@@ -177,6 +177,7 @@ export function hasHooksDefined(options: { hooks?: any; validators?: any }): boo
     options.hooks?.postCreate ||
     options.hooks?.preUpdate ||
     options.hooks?.postUpdate ||
+    options.hooks?.onChange ||
     options.hooks?.preRemove ||
     options.hooks?.postRemove ||
     options.validators?.onCreate ||

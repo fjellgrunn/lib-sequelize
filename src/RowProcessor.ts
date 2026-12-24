@@ -37,7 +37,7 @@ export const processRow = async <S extends string,
     aggregationDefinitions: AggregationDefinition[],
     registry: Library.Registry,
     context?: OperationContext,
-    includedAggregations?: string[],
+    includedAggregations?: string[] | ReadonlyMap<string, unknown>,
     includedReferences?: string[]
   // eslint-disable-next-line max-params
   ): Promise<Item<S, L1, L2, L3, L4, L5>> => {
@@ -49,6 +49,8 @@ export const processRow = async <S extends string,
   // Process the row within the context to ensure all operations share the same context
   return contextManager.withContext(operationContext, async () => {
     let item = row.get({ plain: true }) as any;
+    const loaded = includedAggregations && !Array.isArray(includedAggregations) ? includedAggregations : null;
+    if (loaded) item = { ...item, ...Object.fromEntries(loaded) };
     logger.default('Adding Key to Item with Key Types: %s', stringifyJSON(keyTypes));
     item = addKey(row, item, keyTypes);
     item = populateEvents(item);
@@ -99,9 +101,9 @@ export const processRow = async <S extends string,
       if (aggregationDefinitions && aggregationDefinitions.length > 0) {
         for (const aggregationDefinition of aggregationDefinitions) {
           // Check if this aggregation was already loaded via INCLUDE (Option C optimization)
-          const alreadyLoaded = includedAggregations &&
-                               includedAggregations.includes(aggregationDefinition.property) &&
-                               typeof item[aggregationDefinition.property] !== 'undefined';
+          const alreadyLoaded = loaded?.has(aggregationDefinition.property) ||
+            (Array.isArray(includedAggregations) && includedAggregations.includes(aggregationDefinition.property) &&
+              typeof item[aggregationDefinition.property] !== 'undefined');
 
           if (alreadyLoaded) {
             logger.default(
