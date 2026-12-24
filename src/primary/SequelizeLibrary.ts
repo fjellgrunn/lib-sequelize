@@ -70,7 +70,7 @@ export function createSequelizeLibrary<
 
   // Wrap operations for primary pattern
   const wrappedOperations = Primary.wrapOperations<V, S>(operations as any, options as any, coordinate as any, registry);
-  guardWrites<V, S>(wrappedOperations, models[0]?.primaryKeyAttribute, options.references);
+  guardWrites<V, S>(wrappedOperations, models[0]?.primaryKeyAttribute, options.references, models[0]);
 
   return {
     coordinate,

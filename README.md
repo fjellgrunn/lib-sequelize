@@ -414,9 +414,19 @@ For a single association use zero or one child per group.
 
 ### Write identity and hooks
 
+A create accepts a Fjell key either through `options.key` or as the nested
+`item.key` sent over HTTP. The adapter validates both against any route
+locations and explicit identifiers before mapping the key to the model.
+A matching numeric zero is preserved. The nested key is never passed as
+a SQL column. Creation remains an insert, so a duplicate primary key
+cannot overwrite an existing row. The application must authorize any
+client-supplied key.
+
 A target key, an item key, explicit foreign keys, populated references and
 ordered location columns must agree when supplied together. The adapter
-compares identifiers without coercion. Numeric zero is valid. An omitted
+compares identifiers exactly. For integer columns only, a safe integer also
+matches its exact decimal URL representation. For example, 0 matches "0" but
+never "00", and text columns retain strict comparisons. An omitted
 reference leaves its column alone. Explicit null can detach an optional
 relationship, but cannot detach the owner of a contained record.
 

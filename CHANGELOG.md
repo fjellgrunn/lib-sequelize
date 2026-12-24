@@ -7,12 +7,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [5.2.0] — 2026-12-24
+
 ### Added
 - Allow custom finders to declare authorized, complete includes and to load incomplete groups in one batch per relationship.
 - Expose `onChange` in the Sequelize hook type and detect it when wrapping a model.
 
 ### Fixed
-- Check write identities and ordered reference columns before hooks and again before persistence. Retain numeric zero.
+- Map validated nested create keys to the SQL identifier and parent columns, preserving zero and omitting the virtual `key` field from SQL.
+- Check write identities and ordered reference columns before hooks and again before persistence. Retain numeric zero and recognize its canonical URL spelling on integer columns only.
+
+## Earlier changes
 
 ### Changed
 - Upgrade Vitest 3 → 4 and align TypeScript 5.9 / esbuild 0.25.11 with sibling packages

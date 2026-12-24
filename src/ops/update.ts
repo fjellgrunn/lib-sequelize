@@ -70,7 +70,9 @@ export const getUpdateOperation = <
       item: Partial<Item<S, L1, L2, L3, L4, L5>>,
       options?: UpdateOptions
     ): Promise<V> => {
-      checkWrite(item, key, void 0, models[0]?.primaryKeyAttribute, definition.options?.references);
+      checkWrite(item, key, void 0, {
+        model: models[0], definitions: definition.options?.references, operation: 'update'
+      });
       try {
         // Check for unsupported replace option
         if (options?.replace) {

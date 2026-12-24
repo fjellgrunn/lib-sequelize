@@ -39,7 +39,9 @@ export const getUpsertOperation = <
       locations?: LocKeyArray<L1, L2, L3, L4, L5>,
       options?: UpdateOptions
     ): Promise<V> => {
-      checkWrite(item, key, locations, models[0]?.primaryKeyAttribute, definition.options?.references);
+      checkWrite(item, key, locations, {
+        model: models[0], definitions: definition.options?.references, operation: 'upsert'
+      });
       if (!isValidItemKey(key)) {
         logger.error('Invalid key for upsert operation', {
           operation: 'upsert',

@@ -78,7 +78,7 @@ export function createSequelizeLibrary<
 
   // Wrap operations for contained pattern
   const wrappedOperations = Contained.wrapOperations(operations, options as any, coordinate, registry);
-  guardWrites<V, S, L1, L2, L3, L4, L5>(wrappedOperations, models[0]?.primaryKeyAttribute, options.references);
+  guardWrites<V, S, L1, L2, L3, L4, L5>(wrappedOperations, models[0]?.primaryKeyAttribute, options.references, models[0]);
 
   return {
     coordinate,

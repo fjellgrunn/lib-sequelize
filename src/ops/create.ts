@@ -1,7 +1,7 @@
 /* eslint-disable indent */
 import { checkWrite } from '../processing/WriteIdentity.js';
 import { ComKey, CreateMethod, Item, LocKeyArray, PriKey } from "@fjell/types";
-import { createCreateWrapper, isComKey, isPriKey } from "@fjell/core";
+import { createCreateWrapper, isComKey } from "@fjell/core";
 import { validateKeys } from "@fjell/validation";
 
 import { Definition } from "../Definition.js";
@@ -101,7 +101,9 @@ export const getCreateOperation = <
         locations: LocKeyArray<L1, L2, L3, L4, L5>,
       }
     ): Promise<V> => {
-      checkWrite(item, options?.key, options?.locations, models[0]?.primaryKeyAttribute, definition.options?.references);
+      checkWrite(item, options?.key, options?.locations, {
+        model: models[0], definitions: definition.options?.references, operation: 'create'
+      });
       const constraints = options?.key
         ? `key: pk=${options.key.pk}, loc=[${isComKey(options.key)
           ? (options.key as ComKey<S, L1, L2, L3, L4, L5>).loc.map((l: any) => `${l.kt}=${l.lk}`).join(', ')
@@ -118,6 +120,11 @@ export const getCreateOperation = <
 
     // Validate that all item attributes exist on the model
     let itemData = { ...item } as any;
+    // A REST create carries the Fjell identity in the JSON item. The
+    // wrapper and checkWrite have validated it against the route and row.
+    // Never forward the Fjell key object as a SQL column.
+    const createKey = options?.key ?? item.key;
+    if (item.key) delete itemData.key;
 
     // Step down from Fjell item to database row: extract events to DB columns,
     // remove the events structure, and strip refs/aggs back to foreign keys.
@@ -162,19 +169,12 @@ export const getCreateOperation = <
       throw new Error(errorMessage + ` Item data: ${JSON.stringify(itemData, null, 2)}`);
     }
 
-    // Handle key options
-    // If a key is supplied, assume its contents are to be assigned to the appropriate ids.
-    // For most cases this will be null as key generation is often through autoIncrement.
-    // If this is a CItem then the locations will be present.
-    if (options?.key) {
-      const key = options.key;
-      if (isPriKey(key)) {
-        // Set the primary key
-        itemData.id = key.pk;
-      } else if (isComKey(key)) {
-        // Set primary key
-        itemData.id = key.pk;
-
+    // Route and key must already agree. Use the typed key once so a
+    // canonical URL segment like "0" cannot replace its numeric value.
+    if (createKey) {
+      const key = createKey;
+      itemData[model.primaryKeyAttribute || 'id'] = key.pk;
+      if (isComKey(key)) {
         // Process location keys - only set direct foreign keys, validate hierarchical chains
         const comKey = key as ComKey<S, L1, L2, L3, L4, L5>;
         const directLocations: Array<{ kt: string; lk: any }> = [];
@@ -220,7 +220,7 @@ export const getCreateOperation = <
 
     // Handle locations options
     // This is the most frequent way relationship ids will be set
-    if (options?.locations) {
+    if (options?.locations && !createKey?.loc) {
       const directLocations: Array<{ kt: string; lk: any }> = [];
       const hierarchicalLocations: Array<{ kt: string; lk: any }> = [];
 
@@ -281,20 +281,12 @@ export const getCreateOperation = <
           const relationshipType = kta[i];
           const relationshipInfo = buildRelationshipPath(model, relationshipType, kta, true);
 
-          if (relationshipInfo.found && !relationshipInfo.isDirect) {
-            // This is a hierarchical relationship that needs to be included
-            const intermediateType = kta[i - 1];
-            const newInclude: any = {
-              association: intermediateType,
-              required: false,
-            };
-
-            if (currentInclude) {
-              newInclude.include = [currentInclude];
-            }
-
-            currentInclude = newInclude;
-          }
+          if (!relationshipInfo.found || relationshipInfo.isDirect) continue;
+          currentInclude = {
+            association: kta[i - 1],
+            required: false,
+            ...(currentInclude && { include: [currentInclude] })
+          };
         }
 
         if (currentInclude) {

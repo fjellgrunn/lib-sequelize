@@ -1,3 +1,5 @@
+import { ValidationError } from '@fjell/core';
+import type { Model, ModelStatic } from 'sequelize';
 import type { Operations } from '@fjell/lib';
 import type { Item } from '@fjell/types';
 import type { SequelizeReferenceDefinition } from './ReferenceBuilder.js';
@@ -10,20 +12,42 @@ type Write = {
   readonly refs?: Record<string, { key: Identity } | undefined | null>;
 };
 
-function conflict(): never {
-  throw new Error('Conflicting record or reference identity');
+type ColumnModel = ModelStatic<Model>;
+const integerTypes = new Set(['TINYINT', 'SMALLINT', 'MEDIUMINT', 'INTEGER', 'BIGINT']);
+
+// A decimal URL parameter and a numeric JSON value may denote the same
+// integer column. Never parse an ID or collapse identifiers in text columns.
+function sameId(model: ColumnModel | undefined, column: string, left: unknown, right: unknown): boolean {
+  if (left === right) return true;
+  if (!((Number.isSafeInteger(left) && String(left) === right) ||
+    (Number.isSafeInteger(right) && String(right) === left))) return false;
+  const type = model?.getAttributes?.()[column]?.type;
+  return !!type && typeof type === 'object' && 'key' in type &&
+    typeof type.key === 'string' && integerTypes.has(type.key);
 }
 
 // All sources of a particular SQL column must agree, including explicit
 // detaches. Absence means "unchanged" and zero is a valid identifier.
 export function checkWrite(
   item: Write, target: Identity | undefined, locations: readonly Location[] | undefined,
-  primaryKey = 'id', definitions: readonly SequelizeReferenceDefinition[] = []
+  context: {
+    primaryKey?: string;
+    definitions?: readonly SequelizeReferenceDefinition[];
+    model?: ColumnModel;
+    operation?: 'create' | 'update' | 'upsert';
+  } = {}
 ): void {
+  const { model, primaryKey = model?.primaryKeyAttribute ?? 'id', definitions = [], operation = 'create' } = context;
+  function conflict(): never {
+    const error = new ValidationError('Conflicting record or reference identity');
+    error.errorInfo.operation.type = operation;
+    if (error.errorInfo.details) error.errorInfo.details.retryable = false;
+    throw error;
+  }
   const claims = new Map<string, unknown>();
   const claim = (column: string, value: unknown) => {
-    if ((item[column] !== void 0 && item[column] !== value) ||
-      (claims.has(column) && claims.get(column) !== value)) conflict();
+    if ((item[column] !== void 0 && !sameId(model, column, item[column], value)) ||
+      (claims.has(column) && !sameId(model, column, claims.get(column), value))) conflict();
     claims.set(column, value);
   };
   if (target && item.key && target.kt !== item.key.kt) conflict();
@@ -32,7 +56,7 @@ export function checkWrite(
   const path = target?.loc ?? locations ?? item.key?.loc;
   for (const candidate of [target?.loc, locations, item.key?.loc]) {
     if (candidate && path && (candidate.length !== path.length ||
-      candidate.some((loc, i) => loc.kt !== path[i].kt || loc.lk !== path[i].lk))) conflict();
+      candidate.some((loc, i) => loc.kt !== path[i].kt || !sameId(model, loc.kt + 'Id', loc.lk, path[i].lk)))) conflict();
   }
   for (const loc of path ?? []) claim(loc.kt + 'Id', loc.lk);
 
@@ -68,22 +92,23 @@ export function guardWrites<
   L4 extends string = never, L5 extends string = never
 >(
   operations: Pick<Operations<V, S, L1, L2, L3, L4, L5>, 'create' | 'update' | 'upsert'>,
-  primaryKey = 'id', definitions: readonly SequelizeReferenceDefinition[] = []
+  primaryKey = 'id', definitions: readonly SequelizeReferenceDefinition[] = [],
+  model?: ColumnModel
 ): void {
   const { create, update, upsert } = operations;
   operations.create = async (...args) => {
     const [item, options] = args;
-    checkWrite(item, options?.key, options?.locations, primaryKey, definitions);
+    checkWrite(item, options?.key, options?.locations, { primaryKey, definitions, model, operation: 'create' });
     return create(...args);
   };
   operations.update = async (...args) => {
     const [key, item] = args;
-    checkWrite(item, key, void 0, primaryKey, definitions);
+    checkWrite(item, key, void 0, { primaryKey, definitions, model, operation: 'update' });
     return update(...args);
   };
   operations.upsert = async (...args) => {
     const [key, item, locations] = args;
-    checkWrite(item, key, locations, primaryKey, definitions);
+    checkWrite(item, key, locations, { primaryKey, definitions, model, operation: 'upsert' });
     return upsert(...args);
   };
 }

@@ -83,7 +83,7 @@ export const createSequelizeLibrary = <
 
   // Wrap operations with validation and hooks from base library
   const wrappedOperations = Library.wrapOperations(operations, options, coordinate, registry);
-  guardWrites<V, S, L1, L2, L3, L4, L5>(wrappedOperations, models[0]?.primaryKeyAttribute, options.references);
+  guardWrites<V, S, L1, L2, L3, L4, L5>(wrappedOperations, models[0]?.primaryKeyAttribute, options.references, models[0]);
 
   // Create the base fjell-lib library
   const libLibrary = Library.createLibrary(registry, coordinate, wrappedOperations, options);

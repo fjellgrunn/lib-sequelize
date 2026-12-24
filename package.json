@@ -41,12 +41,12 @@
     "docs:test": "cd docs && npm run test"
   },
   "dependencies": {
-    "@fjell/core": "5.0.0",
-    "@fjell/lib": "5.0.0",
-    "@fjell/logging": "5.0.0",
-    "@fjell/registry": "5.0.0",
+    "@fjell/core": "5.0.1",
+    "@fjell/lib": "5.0.1",
+    "@fjell/logging": "5.0.1",
+    "@fjell/registry": "5.0.1",
     "@fjell/types": "5.0.0",
-    "@fjell/validation": "5.0.0",
+    "@fjell/validation": "5.0.1",
     "dayjs": "^1.11.21",
     "deepmerge": "^4.3.1",
     "sequelize": "^6.37.8"
