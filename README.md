@@ -1,4 +1,10 @@
+[![Fjell Sequelize · TypeScript. Relational storage.](https://raw.githubusercontent.com/fjellgrunn/.github/852d51c72c2be6148576036a765d66b113c54f45/art/lib-sequelize.jpg)](https://getfjell.com/lib-sequelize.html?language=typescript)
+
+[Field guide](https://getfjell.com/lib-sequelize.html?language=typescript) · [Diagram](https://getfjell.com/diagrams.html?language=typescript#flow-lib-sequelize) · [Connections](https://getfjell.com/architecture.html?language=typescript#part-lib-sequelize) · [For agents](https://getfjell.com/agents.html)
+
 # @fjell/lib-sequelize
+
+> Keep a relational source of truth. Try the same local ID under two parents and check containment again after a transaction rolls back.
 
 Sequelize integration for the Fjell ecosystem providing database-specific implementations for relational databases.
 

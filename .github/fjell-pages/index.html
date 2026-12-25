@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0c3636">
+<meta name="description" content="Implements Fjell library operations using Sequelize models and associations.">
+<meta property="og:title" content="Fjell Sequelize">
+<meta property="og:image" content="https://fjellgrunn.github.io/lib-sequelize/lib-sequelize.webp">
+<meta property="og:image:alt" content="Rows of colorful warehouses line the harbor">
+<title>Sequelize · Fjell</title>
+<link rel="canonical" href="https://getfjell.com/lib-sequelize.html">
+<link rel="icon" href="fjell.svg">
+<link rel="preload" href="fraunces.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="dm-sans.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="library.css?v=a85c5caa07929cf1">
+<link rel="stylesheet" href="diagrams.css?v=95707baedd74f41c">
+<script src="diagrams.js?v=4cfbca39f902c904" defer></script>
+<script src="editions.js?v=ff63c9750a55a56b" defer></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<nav aria-label="Guide"><a class="brand" href="https://getfjell.com/"><img alt="" width="45" height="45" src="fjell.svg">Fjell</a><a href="https://getfjell.com/lib-sequelize.html">Full guide</a><a class="mid" href="https://getfjell.com/components.html">Libraries</a><a href="https://github.com/fjellgrunn/lib-sequelize">GitHub <svg class="external" aria-hidden="true" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.65">
+<path d="M3 13 13 3 M4 3h9v9"/></svg></a></nav>
+<main id="main">
+<header><div><div class="ey">Storage / @fjell/lib-sequelize · 5.2.0</div>
+<h1>Sequelize</h1><p>Implements Fjell library operations using Sequelize models and associations.</p>
+<div class="links"><a class="primary" href="#setup">Get started ↓</a><a href="#diagram">How it works ↓</a></div>
+</div>
+<figure class="cover"><img class="print" src="lib-sequelize.webp" width="758" height="502" alt="Rows of colorful warehouses line the harbor" fetchpriority="high"><figcaption><b>FIG. 07</b> Relational storage</figcaption></figure>
+</header>
+<section class="operation-chart" id="diagram" data-flow="lib-sequelize" aria-labelledby="flow-title-lib-sequelize">
+<div class="flow-head"><span>Compare outcomes</span><a href="https://getfjell.com/diagrams.html#flow-lib-sequelize">All diagrams →</a></div>
+<h2 id="flow-title-lib-sequelize">Which columns identify a posting?</h2>
+<div class="case-switch" role="group" aria-label="Compare outcomes for relational storage" hidden><button type="button" data-show="composite-identity" aria-controls="lib-sequelize-composite-identity">Composite identity</button><button type="button" data-show="local-id-alone" aria-controls="lib-sequelize-local-id-alone">Local ID alone</button></div>
+<div class="scenes" aria-live="polite" aria-atomic="true"><figure class="case" data-scenario="composite-identity" id="lib-sequelize-composite-identity">
+
+<div class="drawing join"><div class="station pos-1 plain"><svg class="glyph" width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7l9-5 9 5v10l-9 5-9-5z M3 7l9 5 9-5M12 12v10M7.5 4.5l9 5"/></svg><span><strong>Statement</strong><small>acct-7 / Nov</small></span></div><div class="station pos-2 plain"><svg class="glyph" width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 3 6 21M18 3l-4 18M4 8h17M3 16h17"/></svg><span><strong>Entry</strong><small>number 0</small></span></div><div class="station pos-3 plain"><svg class="glyph" width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 14a6 6 0 1 0-4-4l-8 8v4h5v-3h3v-2zM16 8h.1"/></svg><span><strong>Row</strong><small>acct-7 / Nov / 0</small></span></div><div class="station pos-4 plain"><svg class="glyph" width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6a9 4 0 1 0 18 0A9 4 0 0 0 3 6ZM3 6v12a9 4 0 0 0 18 0V6M3 12a9 4 0 0 0 18 0"/></svg><span><strong>Match</strong><small>one posting</small></span></div><div aria-hidden="true" class="wire wire-1"><svg width="100%" height="100%" preserveAspectRatio="none" viewBox="0 0 100 100" fill="none"><path vector-effect="non-scaling-stroke" d="M0 24C49 24 51 50 100 50M0 76C49 76 51 50 100 50"/></svg><i class="tip mid"></i></div><div aria-hidden="true" class="wire wire-2"><svg width="100%" height="100%" preserveAspectRatio="none" viewBox="0 0 100 100" fill="none"><path vector-effect="non-scaling-stroke" d="M0 50H100"/></svg><i class="tip mid"></i></div></div>
+<figcaption><b>Composite identity</b> In a normalized ledger, the statement foreign key plus the entry number identifies a posting. Map the model attributes and constraints explicitly.</figcaption>
+</figure><figure class="case" data-scenario="local-id-alone" id="lib-sequelize-local-id-alone">
+
+<div class="drawing fork"><div class="station pos-1 plain"><svg class="glyph" width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 10a7 7 0 1 1-14 0 7 7 0 0 1 14 0ZM15 15l7 7"/></svg><span><strong>Query</strong><small>entry 0</small></span></div><div class="station pos-2 warn"><svg class="glyph" width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 1.5 21h21zM12 9v5m0 3v.2"/></svg><span><strong>Missing</strong><small>account filter</small></span></div><div class="station pos-3 plain"><svg class="glyph" width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6a9 4 0 1 0 18 0A9 4 0 0 0 3 6ZM3 6v12a9 4 0 0 0 18 0V6M3 12a9 4 0 0 0 18 0"/></svg><span><strong>Candidate</strong><small>acct-7 / Nov / 0</small></span></div><div class="station pos-4 plain"><svg class="glyph" width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6a9 4 0 1 0 18 0A9 4 0 0 0 3 6ZM3 6v12a9 4 0 0 0 18 0V6M3 12a9 4 0 0 0 18 0"/></svg><span><strong>Candidate</strong><small>acct-8 / Nov / 0</small></span></div><div aria-hidden="true" class="wire wire-1"><svg width="100%" height="100%" preserveAspectRatio="none" viewBox="0 0 100 100" fill="none"><path vector-effect="non-scaling-stroke" d="M0 50H100"/></svg><i class="tip mid"></i></div><div aria-hidden="true" class="wire wire-2"><svg width="100%" height="100%" preserveAspectRatio="none" viewBox="0 0 100 100" fill="none"><path vector-effect="non-scaling-stroke" d="M0 50C55 50 45 24 100 24M0 50C55 50 45 76 100 76"/></svg><i class="tip high"></i><i class="tip low"></i></div></div>
+<figcaption><b>Local ID alone</b> A query by local number alone can select both postings. Include the owning statement and account when looking up a row.</figcaption>
+</figure></div>
+</section>
+<section class="spread">
+<div><div class="ey">In an application</div><h2>Map relationships to SQL</h2><p>A statement belongs to an account. A ledger row can reference both its statement and a merchant. Only the statement relationship scopes the entry. Define database constraints, the model’s primary attribute and association mappings explicitly. The normalized ledger example uses its own mapping.</p></div>
+<div><div class="ey">For people and agents</div><h2>Test the result</h2><p>Store entry zero under each of two statements. Check both associations, roll back a rejected change and verify the deletion policy. Install the driver for the dialect in use. SQLite is optional in 5.1.0.</p>
+<div class="links"><a href="https://getfjell.com/agents.html">Playbooks →</a><a href="https://getfjell.com/studio/index.html">Open Studio →</a></div></div>
+</section>
+<section id="setup" class="setup band">
+<div class="ey">Set up a project</div><h2>Choose your language</h2>
+<p>The Node.js command pins a published release. The Python and Rust links point to specific source revisions. Review the <a href="https://getfjell.com/languages.html#row-lib-sequelize">differences between editions</a>.</p>
+<div class="case-switch" role="group" aria-label="Choose an edition" hidden><button type="button" value="typescript" aria-controls="edition-typescript">TypeScript</button><button type="button" value="rust" aria-controls="edition-rust">Rust</button><button type="button" value="python" aria-controls="edition-python">Python</button></div>
+<div aria-live="polite"><div class="code-panel" data-variant="typescript" id="edition-typescript"><strong class="static-label">TypeScript</strong><pre><code data-npm="lib-sequelize"><!--email_off-->npm install --save-exact @fjell/lib-sequelize@5.2.0<!--/email_off--></code></pre>
+<p>Check your runtime and peer requirements in the <a href="https://github.com/fjellgrunn/lib-sequelize#readme">TypeScript package guide <svg class="external" aria-hidden="true" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.65">
+<path d="M3 13 13 3 M4 3h9v9"/></svg></a> and <a href="https://getfjell.com/v5-preview.html">Fjell 5 migration guide</a>.</p></div><div class="code-panel" data-variant="rust" id="edition-rust"><strong class="static-label">Rust</strong><pre><code data-cargo="lib-sequelize">fjell-lib-sql = { git = "https://github.com/fjellgrunn/rust-lib-sql", rev = "730a0b8bef386e710f690081aa667719a875a0b2", features = ["postgres"] }</code></pre>
+<p>SqliteStore and PostgresStore. Add the dependency under <code>[dependencies]</code> in <code>Cargo.toml</code> with Rust 1.89+. Use <code>fjell_lib_sql</code>. This configuration selects PostgreSQL. Use <code>sqlite</code> for the bundled driver.</p>
+<p><a href="https://github.com/fjellgrunn/rust-lib-sql">Rust source <svg class="external" aria-hidden="true" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.65">
+<path d="M3 13 13 3 M4 3h9v9"/></svg></a> · <a href="https://github.com/fjellgrunn/rust-lib-sql/blob/730a0b8bef386e710f690081aa667719a875a0b2/docs/playbooks.md">Playbook <svg class="external" aria-hidden="true" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.65">
+<path d="M3 13 13 3 M4 3h9v9"/></svg></a></p></div><div class="code-panel" data-variant="python" id="edition-python"><strong class="static-label">Python</strong><pre><code data-pip="lib-sequelize"><!--email_off-->python -m pip install 'fjell-lib-sql[postgres] @ git+https://github.com/fjellgrunn/python-lib-sql@f3514bd8d2bae6df3c2cd7302bc0349d8c1404b3'<!--/email_off--></code></pre>
+<p>SQLite and PostgreSQL via SqlStore. Install in an active Python 3.11+ virtual environment with Git. Import <code>fjell_lib_sql</code>. This command includes the psycopg 3 driver for PostgreSQL. For SQLite alone, omit <code>[postgres]</code>.</p>
+<p><a href="https://github.com/fjellgrunn/python-lib-sql">Python source <svg class="external" aria-hidden="true" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.65">
+<path d="M3 13 13 3 M4 3h9v9"/></svg></a> · <a href="https://github.com/fjellgrunn/python-lib-sql/blob/f3514bd8d2bae6df3c2cd7302bc0349d8c1404b3/docs/playbooks.md">Playbook <svg class="external" aria-hidden="true" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.65">
+<path d="M3 13 13 3 M4 3h9v9"/></svg></a></p></div></div></section>
+<section class="band"><div class="ey">Library map</div>
+<h2>What connects to Sequelize?</h2>
+<a href="https://getfjell.com/architecture.html#part-lib-sequelize">See all the connections →</a>
+<div class="near"><a href="https://getfjell.com/lib.html"><img class="print" src="lib.webp" width="758" height="502" alt="" loading="lazy" decoding="async"><strong>Lib →</strong><span>Composes server-side operations with validators, lifecycle hooks, finders, actions and facets.</span></a><a href="https://getfjell.com/registry.html"><img class="print" src="registry.webp" width="758" height="502" alt="" loading="lazy" decoding="async"><strong>Registry →</strong><span>Connects configured instances by coordinate so related operations can find the right library.</span></a><a href="https://getfjell.com/lib-firestore.html"><img class="print" src="lib-firestore.webp" width="758" height="502" alt="" loading="lazy" decoding="async"><strong>Firestore →</strong><span>Provides Firestore-backed operations for primary and contained Items.</span></a></div>
+</section>
+</main>
+<footer><a class="brand" href="https://getfjell.com/"><img alt="" width="45" height="45" src="fjell.svg">Fjell</a><a href="https://getfjell.com/v5-preview.html">Fjell 5 migration</a><a href="https://getfjell.com/diagrams.html">All diagrams</a><a href="https://getfjell.com/verification.html">Tested revisions</a></footer>
+</body></html>

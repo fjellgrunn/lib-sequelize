@@ -1,0 +1,62 @@
+name: Publish Fjell guide
+run-name: Publish reviewed @fjell/lib-sequelize documentation
+on:
+  workflow_dispatch:
+    inputs:
+      revision:
+        description: Reviewed main commit (full SHA)
+        required: true
+        type: string
+
+permissions: {}
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  bundle:
+    if: github.repository == 'fjellgrunn/lib-sequelize' && github.ref == 'refs/heads/main' && inputs.revision == github.sha
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: read
+    steps:
+      - name: Check out the static guide at the requested commit
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /.github/fjell-pages/
+            /.github/fjell-pages.sha256
+      - name: Compare the complete upload with the reviewed file list
+        shell: bash
+        working-directory: .github/fjell-pages
+        run: |
+          set -euo pipefail
+          test -f index.html
+          test -z "$(find . -mindepth 1 ! -type f -print -quit)"
+          find . -type f -print0 | LC_ALL=C sort -z | xargs -0 sha256sum | diff -u ../fjell-pages.sha256 -
+      - name: Upload only the rendered site
+        uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
+        with:
+          path: .github/fjell-pages
+          retention-days: 1
+
+  publish:
+    needs: bundle
+    if: github.repository == 'fjellgrunn/lib-sequelize' && github.ref == 'refs/heads/main' && inputs.revision == github.sha
+    environment:
+      name: github-pages
+      url: ${{ steps.live.outputs.page_url }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      pages: write
+      id-token: write
+    steps:
+      - name: Deploy the verified static files
+        id: live
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1

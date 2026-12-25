@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" width="512" height="512" fill="none">
+<title>Fjell</title>
+<path fill="#0c3636" d="M0 0h120v120H0z"/>
+<circle cx="82" cy="31" r="13" fill="#ffb840"/>
+<path fill="#fff7df" d="m10 77 40-56 27 37 11-15 23 34H96l-8-13-11 15-27-37-25 35z"/>
+<path fill="#75d1b6" d="m34 77 16-23 9 12-8 11zm-8 9h66L82 96H36z"/>
+</svg>
