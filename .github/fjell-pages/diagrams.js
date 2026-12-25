@@ -24,10 +24,10 @@
     for (const button of choices) {
       button.addEventListener('click', () => {
         show(button.dataset.show);
-        const dest = new URL(location.href);
+        const dest = window.FjellLinks.current();
         dest.hash = section.id;
         dest.searchParams.set('case', button.dataset.show);
-        history.replaceState(null, '', dest);
+        window.FjellLinks.write(dest);
       });
     }
     control.hidden = false;
@@ -37,7 +37,7 @@
   const atlas = document.querySelector('[data-atlas]');
   const links = atlas ? [...atlas.querySelectorAll('.diagram-picker a')] : [];
   function follow() {
-    const url = new URL(location.href);
+    const url = window.FjellLinks.current();
     const id = url.hash.slice(1);
     const fromFigure = [...flows.values()].find(f => f.cases.some(c => c.id === id));
     const current = flows.get(id) || fromFigure || flows.get('flow-cache') || flows.get('diagram');
@@ -66,10 +66,10 @@
     a.addEventListener('click', event => {
       if (event.ctrlKey || event.altKey || event.metaKey || event.shiftKey || event.button !== 0) return;
       event.preventDefault();
-      const dest = new URL(location.href);
+      const dest = window.FjellLinks.current();
       dest.hash = a.hash;
       dest.searchParams.delete('case');
-      if (dest.href !== location.href) history.pushState(null, '', dest);
+      window.FjellLinks.write(dest, true);
       follow();
       const panel = flows.get(a.hash.slice(1)).section;
       if (matchMedia('(max-width: 970px)').matches) {

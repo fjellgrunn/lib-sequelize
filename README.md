@@ -6,6 +6,18 @@
 
 > Keep a relational source of truth. Try the same local ID under two parents and check containment again after a transaction rolls back.
 
+## Can a direct save slip past a hook boundary?
+
+**[@fjell/lib-sequelize@5.2.0](https://github.com/fjellgrunn/lib-sequelize/tree/9bde258dbc81aaef18c6a15874601fbca62bc97c) · Node.js 22 + 24**
+
+The direct save was blocked. PGlite restored shirt 7 on rollback.
+
+[Run the example](guide/usage.md) · [View source](https://github.com/fjellgrunn/example-node/blob/a67a9797ed28874a4d0cb6c7c2512ea2673ae076/examples/lib-sequelize.mts) · [Agent playbook](guide/playbooks.md) · [When to use it](guide/index.md)
+
+PGlite provides a single local PostgreSQL session. The wrapper emits an expected diagnostic. Test multi-session locking, deployed dialects and actual application hooks separately.
+
+> The project notes below span earlier releases. Use the pinned example for a clean install.
+
 Sequelize integration for the Fjell ecosystem providing database-specific implementations for relational databases.
 
 ## New Architecture (v4.4.12+)

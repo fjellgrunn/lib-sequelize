@@ -15,8 +15,9 @@
 <link rel="preload" href="dm-sans.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="library.css?v=a85c5caa07929cf1">
 <link rel="stylesheet" href="diagrams.css?v=95707baedd74f41c">
-<script src="diagrams.js?v=4cfbca39f902c904" defer></script>
-<script src="editions.js?v=ff63c9750a55a56b" defer></script>
+<script src="links.js?v=347bfc152258bef3" defer></script>
+<script src="diagrams.js?v=73246821e0d92d3d" defer></script>
+<script src="editions.js?v=4dd3285d86f2de45" defer></script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -63,6 +64,25 @@
 <p><a href="https://github.com/fjellgrunn/python-lib-sql">Python source <svg class="external" aria-hidden="true" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.65">
 <path d="M3 13 13 3 M4 3h9v9"/></svg></a> · <a href="https://github.com/fjellgrunn/python-lib-sql/blob/f3514bd8d2bae6df3c2cd7302bc0349d8c1404b3/docs/playbooks.md">Playbook <svg class="external" aria-hidden="true" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.65">
 <path d="M3 13 13 3 M4 3h9v9"/></svg></a></p></div></div></section>
+<section class="band spread" id="exercise">
+<div><div class="ey">Node.js Lab / @fjell/lib-sequelize</div>
+<h2>Can a direct save slip past a hook boundary?</h2><p>A real Sequelize model runs on a temporary PGlite database. Fjell rejects a direct save on a wrapped row. A separate Sequelize transaction sees its own change, then rolls back to shirt 7.</p>
+<div class="links"><a href="https://github.com/fjellgrunn/example-node/blob/a67a9797ed28874a4d0cb6c7c2512ea2673ae076/examples/lib-sequelize.mts">View the program <svg class="external" aria-hidden="true" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.65">
+<path d="M3 13 13 3 M4 3h9v9"/></svg></a><a href="https://github.com/fjellgrunn/example-node/releases/tag/v0.1.0">Get the lab <svg class="external" aria-hidden="true" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.65">
+<path d="M3 13 13 3 M4 3h9v9"/></svg></a></div></div>
+<div><div class="ey">Observed on Node 22 + 24</div><p><strong>The direct save was blocked. PGlite restored shirt 7 on rollback.</strong></p>
+<p>PGlite provides a single local PostgreSQL session. The wrapper emits an expected diagnostic. Test multi-session locking, deployed dialects and actual application hooks separately.</p></div></section>
+<section class="spread" id="decision">
+<div><div class="ey">Choosing a component</div><h2>When to use Sequelize</h2>
+<p>Use PostgreSQL or SQLite when relationships, indexes and an explicit transaction boundary drive the design.</p>
+<p>TypeScript maps Sequelize models. Native previews store JSON Items in a dedicated SQL schema. Existing normalized tables require an explicit mapping. Supply your dialect driver.</p>
+<div class="links"><a href="https://getfjell.com/navigator.html#choose">Compare options →</a><a href="https://getfjell.com/agents/lib-sequelize.json">For agents (JSON)</a></div></div>
+<div><div class="ey">Field Library / Concurrency</div>
+<h2>Can two writers both save an old version?</h2>
+<p>Put zero under two parents. Read each association, then roll back a rejected change and check the original rows.</p>
+<div class="links"><a href="https://getfjell.com/books.html#route-concurrency">Read the chapters →</a><a href="https://github.com/fjellgrunn/lib-sequelize/tree/9bde258dbc81aaef18c6a15874601fbca62bc97c">TypeScript v5.2.0 source <svg class="external" aria-hidden="true" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.65">
+<path d="M3 13 13 3 M4 3h9v9"/></svg></a></div></div>
+</section>
 <section class="band"><div class="ey">Library map</div>
 <h2>What connects to Sequelize?</h2>
 <a href="https://getfjell.com/architecture.html#part-lib-sequelize">See all the connections →</a>

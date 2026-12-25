@@ -1,32 +1,26 @@
-# Integration Guide
+# Connecting @fjell/lib-sequelize
 
-Guide for integrating `@fjell/lib-sequelize` into larger Fjell-based systems.
+Use the verified tag for reproduction. Recheck the version in `package.json` before applying this to a newer checkout.
 
-## Where It Fits
+## Where it fits
 
-Sequelize-backed Fjell library implementation for relational database persistence.
+Use PostgreSQL or SQLite when relationships, indexes and an explicit transaction boundary drive the design. TypeScript maps Sequelize models. Native previews store JSON Items in a dedicated SQL schema. Existing normalized tables require an explicit mapping. Supply your dialect driver.
 
-## Recommended Integration Pattern
+The [example](usage.md) makes one point observable. A real Sequelize model runs on a temporary PGlite database. Fjell rejects a direct save on a wrapped row. A separate Sequelize transaction sees its own change, then rolls back to shirt 7. PGlite provides a single local PostgreSQL session. The wrapper emits an expected diagnostic. Test multi-session locking, deployed dialects and actual application hooks separately.
 
-- Coordinate Sequelize model definitions with Fjell key conventions before first deployment
-- Use transaction boundaries around multi-step provider operations
-- Tune eager/lazy loading and indexing for predictable query performance
+## Two connections to consider
 
-## System Composition Checklist
+| Neighbor | How the application uses it |
+| --- | --- |
+| [@fjell/lib](https://getfjell.com/lib.html?language=typescript) | Put the rule in the application operation. Test whether a direct model write would skip it. |
+| [@fjell/lib-firestore](https://getfjell.com/lib-firestore.html?language=typescript) | When moving from rows to documents, retain the foreign key even when the joined name is absent. |
 
-- Define package boundaries: schema/types, transport, operations, adapters, and UI.
-- Keep contracts stable by sharing @fjell/types interfaces where applicable.
-- Centralize retries/timeouts/logging around infrastructure-facing operations.
-- Validate inputs at API boundaries before invoking persistence or provider layers.
-- Add contract and integration tests for every generated workflow.
+These are design choices. The actual direct Fjell relationships in the [release manifest](https://github.com/fjellgrunn/lib-sequelize/blob/9bde258dbc81aaef18c6a15874601fbca62bc97c/package.json) are listed below.
 
-## Cross-Library Pairings
+[@fjell/core](https://getfjell.com/core.html?language=typescript), [@fjell/lib](https://getfjell.com/lib.html?language=typescript), [@fjell/logging](https://getfjell.com/logging.html?language=typescript), [@fjell/registry](https://getfjell.com/registry.html?language=typescript), [@fjell/types](https://getfjell.com/types.html?language=typescript), [@fjell/validation](https://getfjell.com/validation.html?language=typescript).
 
-- Pair with @fjell/types for shared contracts.
-- Pair with @fjell/validation for input and schema checks.
-- Pair with @fjell/logging for observability in integration flows.
-- Pair with storage/router/provider packages based on your runtime architecture.
+## Try the boundary in your application
 
-## Integration Example Shape
+Put zero under two parents. Read each association, then roll back a rejected change and check the original rows.
 
-Use this package behind an application service layer that exposes stable domain methods. Generated code should call those service methods, not raw infrastructure primitives, unless your architecture intentionally keeps infrastructure at the edge.
+Check an outcome and its side effects separately. Keep the authorization decision with the application. [Read the related chapters](https://getfjell.com/books.html#route-concurrency) or [run the focused checks](playbooks.md).
