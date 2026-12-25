@@ -13,13 +13,13 @@
       panel.querySelector(".static-label").hidden = true;
     }
   };
-  const follow = () => select(new URL(location.href).searchParams.get("language"));
+  const follow = () => select(window.FjellLinks.current().searchParams.get("language"));
   for (const button of buttons) button.addEventListener("click", () => {
     select(button.value);
-    const next = new URL(location.href);
+    const next = window.FjellLinks.current();
     next.searchParams.set("language", button.value);
     next.hash = "setup";
-    history.replaceState(null, "", next);
+    window.FjellLinks.write(next);
   });
   group.hidden = false;
   follow();
