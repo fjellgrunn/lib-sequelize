@@ -2,7 +2,7 @@
 
 ## PostgreSQL observation
 
-Use the [5.3.0 source example](https://github.com/fjellgrunn/lib-sequelize/blob/895d03bee26bef96719f9045bab539ff6cd6a39f/agent/postgres-observation.mjs) and the
+Use the [5.3.0 source example](https://github.com/fjellgrunn/lib-sequelize/blob/2ed5d6004c73378dcdcac2ea83df3263fd66bdbf/agent/postgres-observation.mjs) and the
 [operator instructions](observation.md#rehearse-and-roll-back). The script
 requires two real PostgreSQL sessions on a disposable loopback instance. A
 passing run prints a final JSON object with `status` set to `passed` and

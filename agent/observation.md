@@ -70,8 +70,10 @@ Fjell and Sequelize logging have separate controls and can include input data.
 | `writesPerSecond` | Successful adapter mutations divided by observer lifetime, including idle time, independent of event eviction |
 | `discarded` | Counts of unsupported shapes, exceeded request budgets and evicted samples |
 
-The observer captures the adapter request before Sequelize applies its own
-hooks. `one` delegates to `all`, and an upsert can perform both create and update.
+The observer derives owner paths from the resolved SQL field names.
+It never rereads the caller's key or location objects. The packaged check
+compares SQL, getter calls and results on both paths. The measurements
+describe the adapter request before Sequelize applies its own hooks. `one` delegates to `all`, and an upsert can perform both create and update.
 The write rate measures operation activity without claiming a transaction
 committed. Raw driver calls, independent sessions, custom finder SQL and
 application actions have no automatic samples. A failed read produces no

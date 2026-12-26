@@ -4,8 +4,8 @@ Resolve `@fjell/lib-sequelize` in the consuming workspace. Check the exact expor
 
 ## Observation in 5.3.0
 
-- [`createQueryObserver`](https://github.com/fjellgrunn/lib-sequelize/blob/895d03bee26bef96719f9045bab539ff6cd6a39f/src/metrics/QueryObserver.ts#L55) returns `run`, `snapshot` and `stop`. Read the [scope and limits](observation.md).
-- [Integration check](https://github.com/fjellgrunn/lib-sequelize/blob/895d03bee26bef96719f9045bab539ff6cd6a39f/agent/postgres-observation.mjs) at `895d03bee26bef96719f9045bab539ff6cd6a39f` has SHA-256 `5a26aac3ac1c7184e20d79b09953a1173f36fc4f3825c02f54963112e011f3ea`.
+- [`createQueryObserver`](https://github.com/fjellgrunn/lib-sequelize/blob/2ed5d6004c73378dcdcac2ea83df3263fd66bdbf/src/metrics/QueryObserver.ts#L55) returns `run`, `snapshot` and `stop`. Read the [scope and limits](observation.md).
+- [Integration check](https://github.com/fjellgrunn/lib-sequelize/blob/2ed5d6004c73378dcdcac2ea83df3263fd66bdbf/agent/postgres-observation.mjs) at `2ed5d6004c73378dcdcac2ea83df3263fd66bdbf` has SHA-256 `5cb20ccda44f8647fa76967f9983bdac6d303f5c084b96bfecc76d4a9c927cc2`.
 
 ## Earlier instance wrapper reference
 
