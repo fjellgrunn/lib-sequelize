@@ -1,8 +1,13 @@
-# Source map · @fjell/lib-sequelize 5.2.1
+# Source map · @fjell/lib-sequelize 5.3.0
 
 Resolve `@fjell/lib-sequelize` in the consuming workspace. Check the exact export map, declarations and ESM entry point before generating an import.
 
-## Start here
+## Observation in 5.3.0
+
+- [`createQueryObserver`](https://github.com/fjellgrunn/lib-sequelize/blob/2ed5d6004c73378dcdcac2ea83df3263fd66bdbf/src/metrics/QueryObserver.ts#L55) returns `run`, `snapshot` and `stop`. Read the [scope and limits](observation.md).
+- [Integration check](https://github.com/fjellgrunn/lib-sequelize/blob/2ed5d6004c73378dcdcac2ea83df3263fd66bdbf/agent/postgres-observation.mjs) at `2ed5d6004c73378dcdcac2ea83df3263fd66bdbf` has SHA-256 `5cb20ccda44f8647fa76967f9983bdac6d303f5c084b96bfecc76d4a9c927cc2`.
+
+## Earlier instance wrapper reference
 
 - [`wrapSequelizeInstance`](https://github.com/fjellgrunn/lib-sequelize/blob/9bde258dbc81aaef18c6a15874601fbca62bc97c/src/util/SequelizeInstanceWrapper.ts#L50) · declaration
 

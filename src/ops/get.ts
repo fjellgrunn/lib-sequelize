@@ -23,6 +23,7 @@ import { contextManager } from "../RowProcessor.js";
 import { stringifyJSON } from "../util/general.js";
 import { transformSequelizeError } from "../errors/sequelizeErrorHandler.js";
 import { addAggregationIncludes, addReferenceIncludes } from "../QueryBuilder.js";
+import { beginObservation } from '../metrics/QueryObserver.js';
 import { queryMetrics } from "../metrics/QueryMetrics.js";
 import LibLogger from '../logger.js';
 
@@ -105,6 +106,7 @@ export const getGetOperation = <
         // @ts-ignore
         const model = models[0];
 
+        let observed: ReturnType<typeof beginObservation>;
         let item;
         let includedAggregations: string[] = [];
         let includedReferences: string[] = [];
@@ -122,6 +124,7 @@ export const getGetOperation = <
           // This is the easy case because we can just find the item by its primary key
           logger.trace(`[GET] Executing ${model.name}.findByPk() with pk: ${(itemKey as PriKey<S>).pk}, ${includedReferences.length} reference includes, and ${includedAggregations.length} aggregation includes`);
           queryMetrics.recordQuery(model.name);
+          observed = beginObservation(model, 'get', () => ({ kta }));
           item = options.include && options.include.length > 0
             ? await model.findByPk((itemKey as PriKey<S>).pk, { include: options.include })
             : await model.findByPk((itemKey as PriKey<S>).pk);
@@ -143,6 +146,7 @@ export const getGetOperation = <
             logger.debug(`[GET] Empty loc array detected - finding by primary key across all locations: ${comKey.pk}`);
             logger.trace(`[GET] Executing ${model.name}.findByPk() with pk: ${comKey.pk}, ${includedReferences.length} reference includes, and ${includedAggregations.length} aggregation includes`);
             queryMetrics.recordQuery(model.name);
+            observed = beginObservation(model, 'get', () => ({ kta }));
             item = options.include && options.include.length > 0
               ? await model.findByPk(comKey.pk, { include: options.include })
               : await model.findByPk(comKey.pk);
@@ -161,6 +165,7 @@ export const getGetOperation = <
             logger.default('Composite key query', { queryOptions });
             logger.trace(`[GET] Executing ${model.name}.findOne() with options: ${stringifyJSON(queryOptions)}, ${includedReferences.length} reference includes, and ${includedAggregations.length} aggregation includes`);
             queryMetrics.recordQuery(model.name);
+            observed = beginObservation(model, 'get', () => ({ kta, where: queryOptions.where }));
             item = await model.findOne(queryOptions);
           }
         }
@@ -179,6 +184,7 @@ export const getGetOperation = <
         const result = validateKeys(await processRow(item, kta, references || [], aggregations || [], registry, currentContext, includedAggregations, includedReferences), kta) as V;
 
         logger.debug(`[GET] Retrieved ${model.name} with key: ${(result as any).key ? JSON.stringify((result as any).key) : `id=${item.id}`}`);
+        observed?.([item]);
         return result;
       } catch (error: any) {
         // Transform database errors but pass through NotFoundError

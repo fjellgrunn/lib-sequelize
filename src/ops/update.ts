@@ -19,6 +19,7 @@ import { stringifyJSON } from "../util/general.js";
 import { transformSequelizeError } from "../errors/sequelizeErrorHandler.js";
 import { removeRefsFromSequelizeItem } from "../processing/RefsAdapter.js";
 import { removeAggsFromItem } from "../processing/AggsAdapter.js";
+import { beginObservation } from '../metrics/QueryObserver.js';
 import { queryMetrics } from "../metrics/QueryMetrics.js";
 
 const logger = LibLogger.get('sequelize', 'ops', 'update');
@@ -182,7 +183,9 @@ export const getUpdateOperation = <
         // Update the object
         logger.trace(`[UPDATE] Executing ${model.name}.update() with properties: ${stringifyJSON(updateProps)}`);
         queryMetrics.recordQuery(model.name);
+        const observed = beginObservation(model, 'update');
         response = await response.update(updateProps);
+        observed?.();
 
         // Populate the key and events
         // Update operations get their own context since they're top-level operations

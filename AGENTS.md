@@ -1,10 +1,16 @@
-# Using @fjell/lib-sequelize 5.2.1 with an agent
+# Using @fjell/lib-sequelize 5.3.0 with an agent
 
 Relational uniqueness must match the Item's identity. Decide whether the adapter maps existing columns or owns a dedicated representation.
 
 **Read first.** Open [FJELL_AGENT.json](FJELL_AGENT.json) beside this file. Check `distribution` against the application before selecting `wrapSequelizeInstance`. Check the installed version and integrity in the application's lockfile. A repository branch can predate the installed package.
 
 Map an actual model with the correct owner constraint. Check what a wrapped instance allows. Use the transaction object for every participating call. Choose and install the real dialect driver explicitly, including SQLite when required by a test.
+
+**PostgreSQL observation.** Read the [operator guide](agent/observation.md)
+before enabling `createQueryObserver`. Bind a private symbol to one authorized
+scope, then compare the same business query with observation off, on and
+stopped. The [packaged test](agent/postgres-observation.mjs) requires an
+isolated loopback database. Never export a raw snapshot to a client.
 
 **Skip it when appropriate.** A report over an existing view can use a query directly when it does not reconstruct or mutate Items.
 

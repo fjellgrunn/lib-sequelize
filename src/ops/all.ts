@@ -16,6 +16,7 @@ import { contextManager } from "../RowProcessor.js";
 import { transformSequelizeError } from "../errors/sequelizeErrorHandler.js";
 
 import { stringifyJSON } from "../util/general.js";
+import { beginObservation } from '../metrics/QueryObserver.js';
 import { queryMetrics } from "../metrics/QueryMetrics.js";
 import LibLogger from '../logger.js';
 
@@ -96,8 +97,10 @@ export const getAllOperation = <
     options = optionsWithAggs;
 
     // Handle location keys if present
+    let ownerTypes: readonly string[] = [];
     if (loc.length > 0) {
       const { kta } = coordinate;
+      ownerTypes = kta;
       const directLocations: Array<{ kt: string; lk: any }> = [];
       const hierarchicalLocations: Array<{ kt: string; lk: any }> = [];
       const additionalIncludes: any[] = [];
@@ -196,6 +199,10 @@ export const getAllOperation = <
     }
 
     queryMetrics.recordQuery(model.name);
+    const observed = beginObservation(model, 'all', () => ({
+      kta: ownerTypes, where: options.where, order: options.order,
+      limited: effectiveLimit !== void 0, offset: typeof effectiveOffset === 'number' && effectiveOffset > 0
+    }));
     const countResult = await model.count(countOptions);
     // Sequelize count() with distinct:true and include can return GroupedCountResultItem[]
     // Extract the count value properly
@@ -249,6 +256,8 @@ export const getAllOperation = <
     }))) as V[];
 
         logger.debug(`[ALL] Returning ${items.length} of ${total} ${model.name} records`);
+
+        observed?.(matchingItems, total);
 
         // Build and return AllOperationResult
         return {

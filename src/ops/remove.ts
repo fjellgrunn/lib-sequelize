@@ -11,6 +11,7 @@ import { buildRelationshipPath } from "../util/relationshipUtils.js";
 import { stringifyJSON } from "../util/general.js";
 import { transformSequelizeError } from "../errors/sequelizeErrorHandler.js";
 import { addRefsToSequelizeItem } from "../processing/RefsAdapter.js";
+import { beginObservation } from '../metrics/QueryObserver.js';
 import { queryMetrics } from "../metrics/QueryMetrics.js";
 
 const libLogger = logger.get('sequelize', 'ops', 'remove');
@@ -119,6 +120,7 @@ export const getRemoveOperation = <
         const isDeletedAttribute = model.getAttributes().isDeleted;
         const deletedAtAttribute = model.getAttributes().deletedAt;
 
+        const observed = beginObservation(model, 'remove');
         if (isDeletedAttribute || deletedAtAttribute) {
           if (model.getAttributes().isDeleted) {
             item.isDeleted = true;
@@ -146,6 +148,7 @@ export const getRemoveOperation = <
           throw new Error('No deletedAt or isDeleted attribute found in model, and deleteOnRemove is not set');
         }
 
+        observed?.();
         logger.debug(`[REMOVE] Removed ${model.name} with key: ${(returnItem as any).key ? JSON.stringify((returnItem as any).key) : `id=${item.id}`}`);
         
         // Automatically add refs structure before returning (transparent wrapper)

@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [5.3.0] — 2026-12-26
+
+### Added
+- Add opt-in, scoped PostgreSQL query observation with bounded in-memory metrics, dry-run explanations and a permanent stop control.
+- Ship a two-session PostgreSQL parity check and a paired timing diagnostic in the agent guide.
+
 ## [5.2.0] — 2026-12-24
 
 ### Added

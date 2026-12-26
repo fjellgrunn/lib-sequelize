@@ -1,6 +1,15 @@
-# Verify @fjell/lib-sequelize 5.2.1
+# Verify @fjell/lib-sequelize 5.3.0
 
-## Reproduce from source
+## PostgreSQL observation
+
+Use the [5.3.0 source example](https://github.com/fjellgrunn/lib-sequelize/blob/2ed5d6004c73378dcdcac2ea83df3263fd66bdbf/agent/postgres-observation.mjs) and the
+[operator instructions](observation.md#rehearse-and-roll-back). The script
+requires two real PostgreSQL sessions on a disposable loopback instance. A
+passing run prints a final JSON object with `status` set to `passed` and
+`rollback` and `killSwitch` both true. Inspect cost and supported limits
+separately. The integration test exercises a synthetic table only.
+
+## Reproduce the earlier creation checks
 
 [Baseline 5.2.0 at 9bde258dbc81](https://github.com/fjellgrunn/lib-sequelize/tree/9bde258dbc81aaef18c6a15874601fbca62bc97c) · [Evidence file](https://github.com/fjellgrunn/lib-sequelize/blob/9bde258dbc81aaef18c6a15874601fbca62bc97c/tests/ops/create.test.ts)
 
