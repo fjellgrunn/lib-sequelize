@@ -106,9 +106,7 @@ export const getGetOperation = <
         // @ts-ignore
         const model = models[0];
 
-        const observed = beginObservation(model, 'get', () => ({
-          kta, locations: itemKey.loc ?? []
-        }));
+        let observed: ReturnType<typeof beginObservation>;
         let item;
         let includedAggregations: string[] = [];
         let includedReferences: string[] = [];
@@ -126,6 +124,7 @@ export const getGetOperation = <
           // This is the easy case because we can just find the item by its primary key
           logger.trace(`[GET] Executing ${model.name}.findByPk() with pk: ${(itemKey as PriKey<S>).pk}, ${includedReferences.length} reference includes, and ${includedAggregations.length} aggregation includes`);
           queryMetrics.recordQuery(model.name);
+          observed = beginObservation(model, 'get', () => ({ kta }));
           item = options.include && options.include.length > 0
             ? await model.findByPk((itemKey as PriKey<S>).pk, { include: options.include })
             : await model.findByPk((itemKey as PriKey<S>).pk);
@@ -147,6 +146,7 @@ export const getGetOperation = <
             logger.debug(`[GET] Empty loc array detected - finding by primary key across all locations: ${comKey.pk}`);
             logger.trace(`[GET] Executing ${model.name}.findByPk() with pk: ${comKey.pk}, ${includedReferences.length} reference includes, and ${includedAggregations.length} aggregation includes`);
             queryMetrics.recordQuery(model.name);
+            observed = beginObservation(model, 'get', () => ({ kta }));
             item = options.include && options.include.length > 0
               ? await model.findByPk(comKey.pk, { include: options.include })
               : await model.findByPk(comKey.pk);
@@ -165,6 +165,7 @@ export const getGetOperation = <
             logger.default('Composite key query', { queryOptions });
             logger.trace(`[GET] Executing ${model.name}.findOne() with options: ${stringifyJSON(queryOptions)}, ${includedReferences.length} reference includes, and ${includedAggregations.length} aggregation includes`);
             queryMetrics.recordQuery(model.name);
+            observed = beginObservation(model, 'get', () => ({ kta, where: queryOptions.where }));
             item = await model.findOne(queryOptions);
           }
         }

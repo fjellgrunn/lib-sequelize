@@ -17,7 +17,6 @@ export interface QueryShape {
 
 export interface ReadInput {
   kta: readonly string[];
-  locations: readonly { kt: string }[];
   where?: Record<string, unknown>;
   order?: [string, string][];
   limited?: boolean;
@@ -74,17 +73,20 @@ export const normalize = (schema: Schema, operation: Operation, input?: ReadInpu
     pagination: { limited: false, offset: false }
   };
   if (!input) return shape; // write rate only
-  const { locations, kta, where, order = [] } = input;
-  if (locations.length > 5 || order.length > 8) throw new Error('Observation budget exceeded');
-  for (let i = 0; i < locations.length; i++) {
-    const parent = kta[i + 1];
-    if (typeof parent !== 'string' || locations[i].kt !== parent || !names.test(parent)) throw new Error('Unsupported owner');
-    shape.parents.push(parent);
+  const { kta, where, order = [] } = input;
+  if (kta.length > 6 || order.length > 8) throw new Error('Observation budget exceeded');
+  // The adapter already resolved the caller's locations into SQL field names.
+  // Never touch the original key or its accessors during observation.
+  for (let i = 1; i < kta.length; i++) {
+    const parent = kta[i];
+    if (typeof parent !== 'string' || !names.test(parent)) throw new Error('Unsupported owner');
+    if (where && Object.hasOwn(where, parent + 'Id')) shape.parents.push(parent);
   }
   shape.projection = schema.fields;
   if (operation === 'get') {
-    const keys = [schema.primary, ...shape.parents.map(parent => parent + 'Id')];
-    if (!keys.every(field => schema.fields.includes(field))) throw new Error('Indirect key');
+    const keys = where ? Object.keys(where) : [schema.primary];
+    if (keys.length !== shape.parents.length + 1 || !keys.includes(schema.primary) ||
+        !keys.every(field => schema.fields.includes(field))) throw new Error('Indirect key');
     shape.predicates = keys.sort().map(field => ({ field, operator: 'eq' }));
   } else {
     shape.predicates = predicatesOf(where ?? {}, schema.fields);

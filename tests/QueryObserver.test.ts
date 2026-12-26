@@ -16,9 +16,9 @@ const Entry = db.define('entry', {
 const Other = db.define('other', { name: DataTypes.STRING });
 const scope = Symbol('customer-a');
 const setup = (capacity?: number) => createQueryObserver({ scope, models: [Entry], capacity });
-const input = { kta: ['entry', 'team', 'club'], locations: [{ kt: 'team' }, { kt: 'club' }] };
+const input = { kta: ['entry', 'team', 'club'] };
 const rows = [Entry.build({ id: 0, teamId: 2, clubId: 0, name: 'unredacted' })];
-const record = () => beginObservation(Entry, 'get', () => input)?.(rows);
+const record = () => beginObservation(Entry, 'get', () => ({ ...input, where: { id: 0, teamId: 2, clubId: 0 } }))?.(rows);
 afterAll(() => db.close());
 
 describe('PostgreSQL query observation', () => {
@@ -50,6 +50,34 @@ describe('PostgreSQL query observation', () => {
       expect(JSON.stringify(observer.snapshot())).not.toMatch(/unredacted|customer-a/);
     } finally {
       read.mockRestore();
+    }
+  });
+
+  it('captures only the primary field for primary-key lookups', async () => {
+    const observer = setup();
+    const find = vi.spyOn(Entry, 'findByPk').mockImplementation(async () =>
+      Entry.build({ id: 0, teamId: 2, clubId: 0, name: 'synthetic' }));
+    const primary = createOperations<Item<'entry'>, 'entry'>(
+      [Entry], createCoordinate(['entry']), createRegistry(), createOptions()
+    );
+    const nested = createOperations<Item<'entry', 'team'>, 'entry', 'team'>(
+      [Entry], createCoordinate(['entry', 'team']), createRegistry(), createOptions()
+    );
+    try {
+      await observer.run(scope, async () => {
+        await primary.get({ kt: 'entry', pk: 0 });
+        // @ts-expect-error Legacy JavaScript lookups permit an empty location array.
+        await nested.get({ kt: 'entry', pk: 0, loc: [] });
+      });
+      expect(find).toHaveBeenCalledTimes(2);
+      const events = observer.snapshot().events;
+      expect(events).toHaveLength(2);
+      for (const e of events) {
+        expect(e.predicates).toEqual([{ field: 'id', operator: 'eq' }]);
+        expect(e.parents).toEqual([]);
+      }
+    } finally {
+      find.mockRestore();
     }
   });
 
@@ -203,22 +231,22 @@ describe('PostgreSQL query observation', () => {
       { ...input, order: [['id', 'secret']] },
       { ...input, order: [['secret', 'ASC']] },
       { ...input, order: Array(9).fill(['id', 'ASC']) },
-      { ...input, locations: [{ kt: 'secret' }] },
-      { ...input, locations: Array(6).fill({ kt: 'secret' }) },
-      { ...input, kta: ['entry', 'bad name'], locations: [{ kt: 'bad name' }] },
-      { ...input, kta: ['entry'] }
+      { kta: Array(7).fill('team') },
+      { kta: ['entry', 'bad name'] }
     ];
     await observer.run(scope, () => {
       beginObservation(Entry, 'all', () => input)?.(rows, -1);
       beginObservation(Entry, 'all', () => input)?.(rows, NaN);
       for (const attempt of rejected) beginObservation(Entry, 'all', () => attempt)?.(rows);
-      beginObservation(Entry, 'get', () => ({ kta: ['entry', 'unmapped'], locations: [{ kt: 'unmapped' }] }))?.(rows);
+      beginObservation(Entry, 'get', () => ({ kta: ['entry', 'unmapped'], where: { id: 0, unmappedId: 2 } }))?.(rows);
+      beginObservation(Entry, 'get', () => ({ ...input, where: { id: 0, other: 2 } }))?.(rows);
+      beginObservation(Entry, 'get', () => ({ ...input, where: { other: 0 } }))?.(rows);
       beginObservation(Entry, 'all', () => { throw new Error('secret'); })?.(rows);
       const broken = new Proxy(rows[0], { getOwnPropertyDescriptor() { throw new Error('secret'); } });
       beginObservation(Entry, 'get', () => input)?.([broken]);
     });
     expect(observer.snapshot().events).toEqual([]);
-    expect(observer.snapshot().discarded.unsupported).toBe(rejected.length + 5);
+    expect(observer.snapshot().discarded.unsupported).toBe(rejected.length + 7);
     expect(JSON.stringify(observer.snapshot())).not.toContain('secret');
   });
 
@@ -228,7 +256,7 @@ describe('PostgreSQL query observation', () => {
     await observer.run(scope, () => {
       for (const count of [24, 25]) {
         const where = Object.fromEntries(Array.from({ length: count }, (_, i) => ['col' + i, { [Op.eq]: 0 }]));
-        beginObservation(wide, 'all', () => ({ ...input, locations: [], where }))?.([]);
+        beginObservation(wide, 'all', () => ({ ...input, where }))?.([]);
       }
     });
     expect(observer.snapshot().events[0].predicates).toHaveLength(24);

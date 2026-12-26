@@ -97,8 +97,10 @@ export const getAllOperation = <
     options = optionsWithAggs;
 
     // Handle location keys if present
+    let ownerTypes: readonly string[] = [];
     if (loc.length > 0) {
       const { kta } = coordinate;
+      ownerTypes = kta;
       const directLocations: Array<{ kt: string; lk: any }> = [];
       const hierarchicalLocations: Array<{ kt: string; lk: any }> = [];
       const additionalIncludes: any[] = [];
@@ -198,8 +200,8 @@ export const getAllOperation = <
 
     queryMetrics.recordQuery(model.name);
     const observed = beginObservation(model, 'all', () => ({
-      kta: coordinate.kta, locations: loc, where: options.where, order: options.order,
-      limited: effectiveLimit !== void 0, offset: effectiveOffset > 0
+      kta: ownerTypes, where: options.where, order: options.order,
+      limited: effectiveLimit !== void 0, offset: typeof effectiveOffset === 'number' && effectiveOffset > 0
     }));
     const countResult = await model.count(countOptions);
     // Sequelize count() with distinct:true and include can return GroupedCountResultItem[]
