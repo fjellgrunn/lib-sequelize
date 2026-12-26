@@ -31,11 +31,11 @@
   },
   "evidence": {
     "repository": "https://github.com/fjellgrunn/lib-sequelize",
-    "revision": "de147009c324f6892762b86aa57fc54ad0560b0e",
+    "revision": "895d03bee26bef96719f9045bab539ff6cd6a39f",
     "referenceVersion": "5.3.0",
     "path": "agent/postgres-observation.mjs",
-    "sha256": "f7327005684e741fb8d62e982d281327e9283301215b4cb468b8d41d214c155e",
-    "url": "https://github.com/fjellgrunn/lib-sequelize/blob/de147009c324f6892762b86aa57fc54ad0560b0e/agent/postgres-observation.mjs",
+    "sha256": "5a26aac3ac1c7184e20d79b09953a1173f36fc4f3825c02f54963112e011f3ea",
+    "url": "https://github.com/fjellgrunn/lib-sequelize/blob/895d03bee26bef96719f9045bab539ff6cd6a39f/agent/postgres-observation.mjs",
     "requirements": "Use Node 24, the source lockfile and a disposable loopback PostgreSQL database named observer. Supply FJELL_TEST_POSTGRES_URL through the test environment. The integration script creates and drops one synthetic table.",
     "sourceCommands": [
       "npm ci",
