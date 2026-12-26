@@ -107,6 +107,32 @@ try {
   observer.stop();
   assert.deepEqual(await observer.run(scope, query), current);
   assert.equal(observer.snapshot().events.length, 0);
+  // Optional paired diagnostic. Alternate order and exclude twenty warm-up
+  // pairs. Keep slow samples and the full cost of the async scope.
+  if (process.env.FJELL_OBSERVATION_BENCHMARK === '1') {
+    const sample = Fjell.createQueryObserver({ scope, models: [Entry], capacity: 32 });
+    const timings = { ordinary: [], observed: [] };
+    for (let i = 0; i < 120; i++) {
+      for (const mode of i % 2 ? ['ordinary', 'observed'] : ['observed', 'ordinary']) {
+        const start = performance.now();
+        const result = mode === 'ordinary' ? await query() : await sample.run(scope, query);
+        const elapsed = performance.now() - start;
+        assert.deepEqual(result, current);
+        if (i >= 20) timings[mode].push(elapsed);
+      }
+    }
+    assert.equal(sample.snapshot().discarded.evicted, 88);
+    sample.stop();
+    const stats = values => {
+      const samples = values.toSorted((a, b) => a - b);
+      return {
+        n: values.length, sum: values.reduce((a, b) => a + b),
+        p50: samples[49], p95: samples[94], p99: samples[98]
+      };
+    };
+    console.log(JSON.stringify({ measurement: 'paired-loopback-ms',
+      ordinary: stats(timings.ordinary), observed: stats(timings.observed) }));
+  }
   const [[{ version }]] = await db.query("SELECT current_setting('server_version') AS version");
   console.log(JSON.stringify({ status: 'passed', version, events: snapshot.events.length,
     sessions: 2, rollback: true, killSwitch: true, event }));

@@ -39,3 +39,32 @@ jobs:
         with:
           slug: getfjell/lib-sequelize
           token: ${{ secrets.CODECOV_TOKEN }}
+
+  postgres-observation:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    services:
+      postgres:
+        image: postgres:16-alpine@sha256:e7642ac3e515e24afb33f63eb6a21f3326e4c0ae6110129f5ef206ee48502c93
+        env:
+          POSTGRES_DB: observer
+          POSTGRES_PASSWORD: local-only-observer
+        ports:
+          - 5432/tcp
+        options: >-
+          --health-cmd "pg_isready -U postgres -d observer"
+          --health-interval 5s --health-timeout 5s --health-retries 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24.24.0
+      - run: npm ci
+      - run: npm run build
+      - run: npm run test:postgres
+        env:
+          FJELL_TEST_POSTGRES_URL: postgres://postgres:local-only-observer@127.0.0.1:${{ job.services.postgres.ports[5432] }}/observer
