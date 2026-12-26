@@ -36,7 +36,7 @@ const query = () => operations.all({
     compoundType: 'AND',
     conditions: [{ column: 'score', operator: '>=', value: 3 }]
   },
-  orderBy: [{ field: 'score', direction: 'DESC' }]
+  orderBy: [{ field: 'score', direction: 'desc' }]
 }, owner, { limit: 1, offset: 1 });
 const scope = Symbol();
 let created = false;

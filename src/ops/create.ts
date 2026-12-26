@@ -14,6 +14,7 @@ import { stringifyJSON } from "../util/general.js";
 import { transformSequelizeError } from "../errors/sequelizeErrorHandler.js";
 import { removeRefsFromSequelizeItem } from "../processing/RefsAdapter.js";
 import { removeAggsFromItem } from "../processing/AggsAdapter.js";
+import { beginObservation } from '../metrics/QueryObserver.js';
 import { queryMetrics } from "../metrics/QueryMetrics.js";
 import LibLogger from '../logger.js';
 
@@ -265,7 +266,9 @@ export const getCreateOperation = <
     try {
       logger.trace(`[CREATE] Executing ${model.name}.create() with data: ${stringifyJSON(itemData)}`);
       queryMetrics.recordQuery(model.name);
+      const observed = beginObservation(model, 'create');
       const createdRecord = await model.create(itemData);
+      observed?.();
 
       // For composite items (kta.length > 1), we need to reload the record with relationships
       // so that the key can be properly constructed by traversing the relationship chain

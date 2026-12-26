@@ -16,3 +16,9 @@ export * from './processing/ReferenceBuilder.js';
 
 // Export Sequelize instance wrapper utilities
 export * from './util/SequelizeInstanceWrapper.js';
+
+// Bounded, request-scoped PostgreSQL observation
+export { createQueryObserver } from './metrics/QueryObserver.js';
+export type {
+  QueryObserver, QueryObserverOptions, QueryObservation, QueryObservationSnapshot
+} from './metrics/QueryObserver.js';

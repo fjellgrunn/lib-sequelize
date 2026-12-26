@@ -23,6 +23,7 @@ import { contextManager } from "../RowProcessor.js";
 import { stringifyJSON } from "../util/general.js";
 import { transformSequelizeError } from "../errors/sequelizeErrorHandler.js";
 import { addAggregationIncludes, addReferenceIncludes } from "../QueryBuilder.js";
+import { beginObservation } from '../metrics/QueryObserver.js';
 import { queryMetrics } from "../metrics/QueryMetrics.js";
 import LibLogger from '../logger.js';
 
@@ -105,6 +106,9 @@ export const getGetOperation = <
         // @ts-ignore
         const model = models[0];
 
+        const observed = beginObservation(model, 'get', () => ({
+          kta, locations: itemKey.loc ?? []
+        }));
         let item;
         let includedAggregations: string[] = [];
         let includedReferences: string[] = [];
@@ -179,6 +183,7 @@ export const getGetOperation = <
         const result = validateKeys(await processRow(item, kta, references || [], aggregations || [], registry, currentContext, includedAggregations, includedReferences), kta) as V;
 
         logger.debug(`[GET] Retrieved ${model.name} with key: ${(result as any).key ? JSON.stringify((result as any).key) : `id=${item.id}`}`);
+        observed?.([item]);
         return result;
       } catch (error: any) {
         // Transform database errors but pass through NotFoundError
