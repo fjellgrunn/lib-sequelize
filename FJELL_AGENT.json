@@ -7,38 +7,41 @@
   "distribution": {
     "name": "@fjell/lib-sequelize",
     "channel": "npm",
-    "version": "5.2.1",
+    "version": "5.3.0",
     "entry": "AGENTS.md"
   },
   "decision": {
     "when": "Relational uniqueness must match the Item's identity. Decide whether the adapter maps existing columns or owns a dedicated representation.",
     "skip": "A report over an existing view can use a query directly when it does not reconstruct or mutate Items.",
-    "boundary": "SQLite and PostgreSQL use different locking and driver behavior. Name the engine actually tested. Never infer a production schema migration from a demonstration."
+    "boundary": "SQLite and PostgreSQL use different locking and driver behavior. Name the engine actually tested. Never infer a production schema migration from a demonstration. Observation collects bounded dry-run metrics only. The host authorizes every request."
   },
   "integration": {
     "surface": [
-      "wrapSequelizeInstance"
+      "wrapSequelizeInstance",
+      "createQueryObserver"
     ],
-    "approach": "Map an actual model with the correct owner constraint. Check what a wrapped instance allows. Use the transaction object for every participating call. Choose and install the real dialect driver explicitly, including SQLite when required by a test.",
+    "approach": "Map an actual model with the correct owner constraint. Check what a wrapped instance allows. Use the transaction object for every participating call. Choose and install the real dialect driver explicitly, including SQLite when required by a test. For optional PostgreSQL observation, bind one observer to each trusted tenant and policy scope. Check identical results with collection off, on and stopped.",
     "discovery": "Look in the exact installed package directory selected by the consumer's lockfile. Multiple copies can coexist."
   },
   "exercise": {
-    "task": "Build an isolated SQL fixture containing entry 0 under A and B. Verify round trips. Change A inside a transaction and deliberately abort it.",
-    "accept": "A read after rollback returns the two original amounts. A separate committed update affects only A.",
-    "reject": "Insert the same complete identity twice. An explicit duplicate outcome must leave one row and preserve the original body.",
-    "report": "Return the identity constraint, parameter bindings using synthetic inputs and a read from outside the transaction."
+    "task": "Read a page under owner zero with observation off and on. Change the ordering value in a second PostgreSQL session, roll back and then commit a separate change.",
+    "accept": "The authorized page, keys and metadata match before and after rollback. A later commit changes the result on both paths. Stopping purges all events.",
+    "reject": "A mismatched host scope must produce no samples. Duplicate creation must preserve the original row. A wrong parent must yield no record.",
+    "report": "Return the package version, database version, parity result, redacted shape, scope isolation, rollback outcome and remaining limits."
   },
   "evidence": {
     "repository": "https://github.com/fjellgrunn/lib-sequelize",
-    "revision": "9bde258dbc81aaef18c6a15874601fbca62bc97c",
-    "referenceVersion": "5.2.0",
-    "path": "tests/ops/create.test.ts",
-    "sha256": "2fec8627747922db90a74cce9235dd12ea9dfde83988a8195a44c2dc3b7a2869",
-    "url": "https://github.com/fjellgrunn/lib-sequelize/blob/9bde258dbc81aaef18c6a15874601fbca62bc97c/tests/ops/create.test.ts",
-    "requirements": "Use Node.js 24 and the source lockfile. Run npm test separately for broader coverage. Some full test scripts also run formatting or generate output. The first check is local. A PostgreSQL claim requires a PostgreSQL run with the actual driver.",
+    "revision": "de147009c324f6892762b86aa57fc54ad0560b0e",
+    "referenceVersion": "5.3.0",
+    "path": "agent/postgres-observation.mjs",
+    "sha256": "f7327005684e741fb8d62e982d281327e9283301215b4cb468b8d41d214c155e",
+    "url": "https://github.com/fjellgrunn/lib-sequelize/blob/de147009c324f6892762b86aa57fc54ad0560b0e/agent/postgres-observation.mjs",
+    "requirements": "Use Node 24, the source lockfile and a disposable loopback PostgreSQL database named observer. Supply FJELL_TEST_POSTGRES_URL through the test environment. The integration script creates and drops one synthetic table.",
     "sourceCommands": [
       "npm ci",
-      "npx --no-install vitest run tests/ops/create.test.ts"
+      "npm run build",
+      "npm test",
+      "npm run test:postgres"
     ]
   },
   "related": [

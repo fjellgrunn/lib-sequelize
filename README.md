@@ -6,6 +6,14 @@
 
 > Keep a relational source of truth. Try the same local ID under two parents and check containment again after a transaction rolls back.
 
+## Optional PostgreSQL observation in 5.3.0
+
+Use [createQueryObserver](agent/observation.md) to measure ordinary reads
+inside one trusted tenant and policy scope. It defaults to off, retains bounded
+redacted samples in memory and cannot change a query or database. The
+[two-session check](agent/postgres-observation.mjs) covers owner zero, ordered
+pagination, duplicate creation, rollback and the kill switch.
+
 ## Can a direct save slip past a hook boundary?
 
 **[@fjell/lib-sequelize@5.2.0](https://github.com/fjellgrunn/lib-sequelize/tree/9bde258dbc81aaef18c6a15874601fbca62bc97c) · Node.js 22 + 24**

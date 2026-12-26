@@ -1,4 +1,4 @@
-# Relational storage in TypeScript · @fjell/lib-sequelize 5.2.1
+# Relational storage in TypeScript · @fjell/lib-sequelize 5.3.0
 
 Relational uniqueness must match the Item's identity. Decide whether the adapter maps existing columns or owns a dedicated representation.
 
@@ -13,6 +13,12 @@ SQLite and PostgreSQL use different locking and driver behavior. Name the engine
 Look in the exact installed package directory selected by the consumer's lockfile. Multiple copies can coexist. The expected entry in the distributed project is `AGENTS.md`. If an older artifact has no guide, compare the version and revision with the [reference checkout](https://github.com/fjellgrunn/lib-sequelize/tree/9bde258dbc81aaef18c6a15874601fbca62bc97c). Use the matching guide as an external reference.
 
 Check the installed version and integrity in the application's lockfile. A repository branch can predate the installed package.
+
+## Observe a PostgreSQL workload
+
+Use [`createQueryObserver`](observation.md) after host authorization. Use
+the same business operation and installed module on each path. Inspect the
+[packaged test](postgres-observation.mjs) before running on disposable data.
 
 ## Start with the public surface
 
