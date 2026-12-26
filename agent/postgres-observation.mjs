@@ -14,7 +14,8 @@ assert.equal(url.hostname, '127.0.0.1');
 assert.equal(url.pathname, '/observer');
 assert.equal(url.search, '');
 const settings = { logging: false, pool: { max: 2, min: 0 } };
-const db = new Sequelize(url.href, settings);
+let capturedSql;
+const db = new Sequelize(url.href, { ...settings, logging: sql => capturedSql?.push(sql) });
 const other = new Sequelize(url.href, settings);
 const tableName = 'fjell_observer_' + randomUUID().replaceAll('-', '');
 const define = connection => connection.define('entry', {
@@ -73,6 +74,31 @@ try {
   assert.deepEqual(await observer.run(Symbol(), query), original);
   assert.deepEqual(await query(), original);
   assert.equal(observer.snapshot().events.length, 1);
+
+  // Accessors may have observable behavior. Additional reads of caller-owned
+  // key properties can change the authorization predicate before PostgreSQL.
+  const inspectAccess = async (kind, observe) => {
+    let kt = 0;
+    let lk = 0;
+    let loc = 0;
+    const path = [{
+      get kt() { kt++; return 'team'; },
+      get lk() { lk++; return 0; }
+    }];
+    const target = { kt: 'entry', pk: 0, get loc() { loc++; return path; } };
+    const call = () => kind === 'all' ? operations.all({}, path) : operations.get(target);
+    capturedSql = [];
+    const result = observe ? await observer.run(scope, call) : await call();
+    const sql = capturedSql;
+    capturedSql = null;
+    assert.ok(sql.length > 0);
+    return { result, kt, lk, loc, sql };
+  };
+  for (const kind of ['get', 'all']) {
+    const ordinary = await inspectAccess(kind, false);
+    const measured = await inspectAccess(kind, true);
+    assert.deepEqual(measured, ordinary, kind + ' must leave caller accessors untouched');
+  }
 
   // A second session's changes are invisible until commit. Rollback restores the first answer.
   const rollback = new Error('expected rollback');
