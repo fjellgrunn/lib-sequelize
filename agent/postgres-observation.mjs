@@ -118,12 +118,13 @@ try {
         const result = mode === 'ordinary' ? await query() : await sample.run(scope, query);
         const elapsed = performance.now() - start;
         assert.deepEqual(result, current);
-        if (i >= 20) timings[mode].push(elapsed);
+        timings[mode].push(elapsed);
       }
     }
     assert.equal(sample.snapshot().discarded.evicted, 88);
     sample.stop();
-    const stats = values => {
+    const stats = measured => {
+      const values = measured.slice(20);
       const samples = values.toSorted((a, b) => a - b);
       return {
         n: values.length, sum: values.reduce((a, b) => a + b),
