@@ -1,4 +1,4 @@
-# Using @fjell/lib-sequelize 5.3.0 with an agent
+# Using @fjell/lib-sequelize 5.4.0 with an agent
 
 Relational uniqueness must match the Item's identity. Decide whether the adapter maps existing columns or owns a dedicated representation.
 
@@ -49,3 +49,7 @@ Keep Vitest 4 coverage floors at 90% for statements and lines, 85% for functions
 Put zero under two parents. Read each association, then roll back a rejected change and check the original rows.
 
 If you are working in the full Fjell workspace, follow the parent `AGENTS.md` for linking, review and release procedures. Include the failing assertion, the smallest change, the passing check and what remains unverified. Keep synthetic fixtures separate from customer data. If you only read the [machine-readable decision](https://getfjell.com/agents/lib-sequelize.json), label the result as a proposal.
+
+## Decision storage
+
+Use the [decision store guide](DECISIONS.md) for this release. Exercise the component contract and the cross-store checks with disposable data. The application owns the scope and the complete record history.

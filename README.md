@@ -4,6 +4,8 @@
 
 # @fjell/lib-sequelize
 
+**Release 5.4.0** · [Store Decisions in Sequelize](DECISIONS.md) with `@fjell/lib-sequelize/decisions`.
+
 > Keep a relational source of truth. Try the same local ID under two parents and check containment again after a transaction rolls back.
 
 ## Optional PostgreSQL observation in 5.3.0
@@ -16,7 +18,7 @@ pagination, duplicate creation, rollback and the kill switch.
 
 ## Can a direct save slip past a hook boundary?
 
-**[@fjell/lib-sequelize@5.2.0](https://github.com/fjellgrunn/lib-sequelize/tree/9bde258dbc81aaef18c6a15874601fbca62bc97c) · Node.js 22 + 24**
+**[@fjell/lib-sequelize@5.4.0](https://github.com/fjellgrunn/lib-sequelize/releases/tag/v5.4.0) · Node.js 22 + 24**
 
 The direct save was blocked. PGlite restored shirt 7 on rollback.
 
