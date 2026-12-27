@@ -18,7 +18,7 @@ jobs:
       - name: Reproduce candidate without publishing credentials
         shell: bash
         env:
-          EXPECTED_SHA512: 6c885fbb897c6be9a7f0fd960d3d392221830644f7dc9e631d5fa6e08484befafa2b1bcfe2a2161822a4aa654159deab0c4b3282f21c63b80a776835f59f3758
+          EXPECTED_SHA512: 4ae18a1c6a404639a87542364ed829b6970b2466b35b5bb9eb05bc2ed71d510a13759f0f0e8b627313391d65a6e54f4708b2fa5dfa7502740c4980bed77a6a70
         run: |
           umask 022
           npm run clean

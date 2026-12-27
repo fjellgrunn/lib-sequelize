@@ -1,5 +1,11 @@
 # Changelog
 
+## [5.4.0] - 2026-12-27
+
+### Added
+
+- Add `@fjell/lib-sequelize/decisions` as an opt-in entry point. Persist decision scopes through Sequelize on SQLite and PostgreSQL with conditional row updates. Existing Item APIs remain unchanged.
+
 All notable changes to `@fjell/lib-sequelize` will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),

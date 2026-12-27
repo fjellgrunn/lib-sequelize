@@ -1,6 +1,6 @@
 {
   "name": "@fjell/lib-sequelize",
-  "version": "5.3.0",
+  "version": "5.4.0",
   "license": "Apache-2.0",
   "keywords": [
     "library",
@@ -22,16 +22,21 @@
     ".": {
       "types": "./dist/index.d.ts",
       "import": "./dist/index.js"
+    },
+    "./decisions": {
+      "types": "./dist/decisions/index.d.ts",
+      "import": "./dist/decisions/index.js"
     }
   },
   "files": [
     "dist",
     "AGENTS.md",
     "FJELL_AGENT.json",
-    "agent"
+    "agent",
+    "DECISIONS.md"
   ],
   "scripts": {
-    "build": "npm run lint && node build.js",
+    "build": "npm run lint && node build.js && npm run build:decisions",
     "dev": "node build.js --watch",
     "lint": "eslint . --ext .ts --fix",
     "clean": "rm -rf dist",
@@ -42,7 +47,9 @@
     "docs:dev": "cd docs && npm run dev",
     "docs:build": "cd docs && npm run build",
     "docs:preview": "cd docs && npm run preview",
-    "docs:test": "cd docs && npm run test"
+    "docs:test": "cd docs && npm run test",
+    "build:decisions": "tsc -p tsconfig.decisions.json",
+    "test:decisions": "node --test check/decisions.mjs"
   },
   "dependencies": {
     "@fjell/core": "5.0.3",

@@ -7,7 +7,7 @@
   "distribution": {
     "name": "@fjell/lib-sequelize",
     "channel": "npm",
-    "version": "5.3.0",
+    "version": "5.4.0",
     "entry": "AGENTS.md"
   },
   "decision": {
@@ -18,7 +18,8 @@
   "integration": {
     "surface": [
       "wrapSequelizeInstance",
-      "createQueryObserver"
+      "createQueryObserver",
+      "SequelizeDecisionStore"
     ],
     "approach": "Map an actual model with the correct owner constraint. Check what a wrapped instance allows. Use the transaction object for every participating call. Choose and install the real dialect driver explicitly, including SQLite when required by a test. For optional PostgreSQL observation, bind one observer to each trusted tenant and policy scope. Check identical results with collection off, on and stopped.",
     "discovery": "Look in the exact installed package directory selected by the consumer's lockfile. Multiple copies can coexist."
