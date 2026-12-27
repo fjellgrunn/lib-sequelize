@@ -1,26 +1,38 @@
-# Connecting @fjell/lib-sequelize
+# @fjell/lib-sequelize · Integration
 
-Use the verified tag for reproduction. Recheck the version in `package.json` before applying this to a newer checkout.
+[npm 5.3.0](https://www.npmjs.com/package/@fjell/lib-sequelize/v/5.3.0) · [Release source](https://github.com/fjellgrunn/lib-sequelize/tree/3f686ff85bf2ff823a5d25ab3f625f80d1c6cfc3) · [Manifest](https://github.com/fjellgrunn/lib-sequelize/blob/3f686ff85bf2ff823a5d25ab3f625f80d1c6cfc3/package.json)
 
-## Where it fits
+## Map Items to SQL tables
 
-Use PostgreSQL or SQLite when relationships, indexes and an explicit transaction boundary drive the design. TypeScript maps Sequelize models. Native previews store JSON Items in a dedicated SQL schema. Existing normalized tables require an explicit mapping. Supply your dialect driver.
+For an application table with account_id, entry_id and cents, a lookup must constrain both key columns. Declare a unique constraint on (account_id, entry_id). In Sequelize, configure the model’s primary attribute and associations explicitly. The native adapters use their own Item table format.
 
-The [example](usage.md) makes one point observable. A real Sequelize model runs on a temporary PGlite database. Fjell rejects a direct save on a wrapped row. A separate Sequelize transaction sees its own change, then rolls back to shirt 7. PGlite provides a single local PostgreSQL session. The wrapper emits an expected diagnostic. Test multi-session locking, deployed dialects and actual application hooks separately.
-
-## Two connections to consider
-
-| Neighbor | How the application uses it |
+| API | Use |
 | --- | --- |
-| [@fjell/lib](https://getfjell.com/lib.html?language=typescript) | Put the rule in the application operation. Test whether a direct model write would skip it. |
-| [@fjell/lib-firestore](https://getfjell.com/lib-firestore.html?language=typescript) | When moving from rows to documents, retain the foreign key even when the joined name is absent. |
+| `createSequelizeLibrary` | Map primary and parent keys, fields and associations to a Sequelize model. |
+| `wrapSequelizeInstance` | Use the adapter’s wrapper when working with a model instance through the library. |
+| `createQueryObserver` | Collect bounded PostgreSQL query metrics within one authorized scope. Observation is opt-in. |
 
-These are design choices. The actual direct Fjell relationships in the [release manifest](https://github.com/fjellgrunn/lib-sequelize/blob/9bde258dbc81aaef18c6a15874601fbca62bc97c/package.json) are listed below.
+Install the driver for your dialect. Version 5.3.0 adds opt-in PostgreSQL query observation with createQueryObserver. It collects bounded metrics and leaves index changes to the operator.
 
-[@fjell/core](https://getfjell.com/core.html?language=typescript), [@fjell/lib](https://getfjell.com/lib.html?language=typescript), [@fjell/logging](https://getfjell.com/logging.html?language=typescript), [@fjell/registry](https://getfjell.com/registry.html?language=typescript), [@fjell/types](https://getfjell.com/types.html?language=typescript), [@fjell/validation](https://getfjell.com/validation.html?language=typescript).
+### PostgreSQL query observation
 
-## Try the boundary in your application
+Use [`createQueryObserver`](https://github.com/fjellgrunn/lib-sequelize/blob/working/agent/observation.md) to measure read queries in one trusted tenant and policy scope. It starts disabled. The [two-session test](https://github.com/fjellgrunn/lib-sequelize/blob/working/agent/postgres-observation.mjs) checks ordered pages, duplicate creation, rollback and disabling observation. The [PostgreSQL QuickStart](https://getfjell.com/example-adaptive.html) runs on synthetic data.
 
-Put zero under two parents. Read each association, then roll back a rejected change and check the original rows.
+## Direct dependencies
 
-Check an outcome and its side effects separately. Keep the authorization decision with the application. [Read the related chapters](https://getfjell.com/books.html#route-concurrency) or [run the focused checks](playbooks.md).
+Declared Fjell dependencies in the [release manifest](https://github.com/fjellgrunn/lib-sequelize/blob/3f686ff85bf2ff823a5d25ab3f625f80d1c6cfc3/package.json).
+
+- [`@fjell/core`](https://getfjell.com/core.html?language=typescript) · `5.0.3`
+- [`@fjell/lib`](https://getfjell.com/lib.html?language=typescript) · `5.0.4`
+- [`@fjell/logging`](https://getfjell.com/logging.html?language=typescript) · `5.0.2`
+- [`@fjell/registry`](https://getfjell.com/registry.html?language=typescript) · `5.0.3`
+- [`@fjell/types`](https://getfjell.com/types.html?language=typescript) · `5.0.1`
+- [`@fjell/validation`](https://getfjell.com/validation.html?language=typescript) · `5.0.3`
+
+## Related APIs
+
+- [Validate a change before writing](https://getfjell.com/lib.html?language=typescript)
+- [Resolve an operation by coordinate](https://getfjell.com/registry.html?language=typescript)
+- [Document paths and write conditions](https://getfjell.com/lib-firestore.html?language=typescript)
+
+[Run the example](usage.md) · [Verify the result](playbooks.md)
