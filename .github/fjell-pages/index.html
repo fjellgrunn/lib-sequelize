@@ -3,36 +3,96 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#0c3636">
-<meta name="description" content="Implements Fjell library operations using Sequelize models and associations.">
-<meta property="og:title" content="Fjell Sequelize">
+<meta name="theme-color" content="#103937">
+<meta name="description" content="Connects Fjell Item operations to Sequelize models. Map keys to columns and references to associations. Enforce the complete key in a database constraint and pass the transaction to each related operation.">
+<meta property="og:title" content="@fjell/lib-sequelize · Map Items to SQL tables">
 <meta property="og:image" content="https://fjellgrunn.github.io/lib-sequelize/lib-sequelize.webp">
 <meta property="og:image:alt" content="Rows of colorful warehouses line the harbor">
-<title>Sequelize · Fjell</title>
+<title>@fjell/lib-sequelize · Map Items to SQL tables · Fjell</title>
 <link rel="canonical" href="https://getfjell.com/lib-sequelize.html">
 <link rel="icon" href="fjell.svg">
-<link rel="preload" href="fraunces.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="dm-sans.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="library.css?v=a85c5caa07929cf1">
+<link rel="stylesheet" href="library.css?v=9fe5e80d341156c5">
 <link rel="stylesheet" href="diagrams.css?v=95707baedd74f41c">
-<script src="links.js?v=347bfc152258bef3" defer></script>
+<script src="links.js?v=37220277795cd688" defer></script>
 <script src="diagrams.js?v=73246821e0d92d3d" defer></script>
-<script src="editions.js?v=4dd3285d86f2de45" defer></script>
+<script src="editions.js?v=29bcd4b8e77cf7ee" defer></script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
-<nav aria-label="Guide"><a class="brand" href="https://getfjell.com/"><img alt="" width="45" height="45" src="fjell.svg">Fjell</a><a href="https://getfjell.com/lib-sequelize.html">Full guide</a><a class="mid" href="https://getfjell.com/components.html">Libraries</a><a href="https://github.com/fjellgrunn/lib-sequelize">GitHub <svg class="external" aria-hidden="true" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.65">
-<path d="M3 13 13 3 M4 3h9v9"/></svg></a></nav>
+<nav aria-label="Documentation">
+<a class="brand" href="https://getfjell.com/"><img alt="" width="36" height="36" src="fjell.svg">Fjell</a>
+<a class="optional" href="https://getfjell.com/getting-started.html">Get started</a>
+<a class="optional" href="https://getfjell.com/components.html">Libraries</a>
+<a href="https://getfjell.com/lib-sequelize.html">Full guide</a>
+<a href="https://github.com/fjellgrunn/lib-sequelize">GitHub</a>
+</nav>
 <main id="main">
-<header><div><div class="ey">Storage / @fjell/lib-sequelize · 5.2.0</div>
-<h1>Sequelize</h1><p>Implements Fjell library operations using Sequelize models and associations.</p>
-<div class="links"><a class="primary" href="#setup">Get started ↓</a><a href="#diagram">How it works ↓</a></div>
-</div>
-<figure class="cover"><img class="print" src="lib-sequelize.webp" width="758" height="502" alt="Rows of colorful warehouses line the harbor" fetchpriority="high"><figcaption><b>FIG. 07</b> Relational storage</figcaption></figure>
+<div class="intro">
+<header>
+<div class="ey">Storage · 5.3.0</div>
+<h1>@fjell/lib-sequelize</h1>
+<p class="lead">Connects Fjell Item operations to Sequelize models. Map keys to columns and references to associations. Enforce the complete key in a database constraint and pass the transaction to each related operation.</p>
+<p>For an application table with account_id, entry_id and cents, a lookup must constrain both key columns. Declare a unique constraint on (account_id, entry_id). In Sequelize, configure the model’s primary attribute and associations explicitly. The native adapters use their own Item table format.</p>
+<div class="actions"><a class="primary" href="#exercise">Run the example</a><a href="#diagram">View the diagram</a></div>
 </header>
+<section class="setup" id="setup" aria-labelledby="install-title">
+<h2 id="install-title">Installation</h2>
+<div class="case-switch" role="group" aria-label="Choose a language" hidden><button type="button" value="typescript" aria-controls="edition-typescript">TypeScript</button><button type="button" value="python" aria-controls="edition-python">Python</button><button type="button" value="rust" aria-controls="edition-rust">Rust</button></div>
+<div class="edition" id="edition-typescript"><h3 class="static-label">TypeScript</h3>
+<div class="release"><strong>@fjell/lib-sequelize</strong><span><a href="https://www.npmjs.com/package/@fjell/lib-sequelize/v/5.3.0">npm · 5.3.0</a></span></div>
+<pre class="wrap" tabindex="0" aria-label="TypeScript setup"><code>npm install --save-exact @fjell/lib-sequelize@5.3.0</code></pre>
+<p>Use Node.js 22.14+ or 24 with npm.</p>
+<h3>Public API</h3><div class="api"><code>createSequelizeLibrary</code><code>wrapSequelizeInstance</code><code>createQueryObserver</code></div>
+<p><a href="https://github.com/fjellgrunn/lib-sequelize/tree/3f686ff85bf2ff823a5d25ab3f625f80d1c6cfc3">Versioned source</a> · <a href="https://getfjell.com/lib-sequelize.html?language=typescript#reference-check">TypeScript tests</a></p>
+</div>
+<div class="edition" id="edition-python"><h3 class="static-label">Python</h3>
+<div class="release"><strong>fjell-lib-sql</strong><span>Source preview · f3514bd8d</span></div>
+<pre class="wrap" tabindex="0" aria-label="Python setup"><code>python -m pip install &#x27;fjell-lib-sql[postgres] @ git+https://github.com/fjellgrunn/python-lib-sql@f3514bd8d2bae6df3c2cd7302bc0349d8c1404b3&#x27;</code></pre>
+<p>Use Python 3.11 or later with Git in a virtual environment. This enables PostgreSQL. Omit <code>[postgres]</code> for SQLite only.</p><p>Store complete JSON Items and indexed keys in SQLite or PostgreSQL using a supplied Python connection. The application controls transaction boundaries.</p>
+<h3>Public API</h3><div class="api"><code>SqlStore</code></div>
+<p><a href="https://github.com/fjellgrunn/python-lib-sql/tree/f3514bd8d2bae6df3c2cd7302bc0349d8c1404b3">Versioned source</a> · <a href="https://getfjell.com/lib-sequelize.html?language=python#reference-check">Python tests</a></p>
+</div>
+<div class="edition" id="edition-rust"><h3 class="static-label">Rust</h3>
+<div class="release"><strong>fjell-lib-sql</strong><span>Source preview · 730a0b8be</span></div>
+<pre class="wrap" tabindex="0" aria-label="Rust setup"><code>fjell-lib-sql = { git = &quot;https://github.com/fjellgrunn/rust-lib-sql&quot;, rev = &quot;730a0b8bef386e710f690081aa667719a875a0b2&quot;, features = [&quot;postgres&quot;] }</code></pre>
+<p>Add this entry to <code>[dependencies]</code> in Cargo.toml. Use Rust 1.89 or later and Git. This enables PostgreSQL. Select the <code>sqlite</code> feature for bundled SQLite.</p><p>Store complete Items on a SQLite or PostgreSQL connection. Select the corresponding Cargo feature and handle failed reads separately from missing Items.</p>
+<h3>Public API</h3><div class="api"><code>SqliteStore</code><code>PostgresStore</code></div>
+<p><a href="https://github.com/fjellgrunn/rust-lib-sql/tree/730a0b8bef386e710f690081aa667719a875a0b2">Versioned source</a> · <a href="https://getfjell.com/lib-sequelize.html?language=rust#reference-check">Rust tests</a></p>
+</div>
+</section>
+</div>
+<section class="example" id="exercise" aria-labelledby="exercise-title">
+<div>
+<div class="ey">Node.js example</div>
+<h2 id="exercise-title">Keep the foreign key when writing a row</h2>
+<p>The returned row retains merchantId and omits the populated merchant object. The input remains available to the caller. This mapping test uses no database. Install the driver for the Sequelize dialect before connecting.</p>
+<p>In an empty directory, <a href="lib-sequelize.mjs" download>save lib-sequelize.mjs</a>. Run these commands with Node.js 22.14+ or 24.</p>
+<h3>Install and run</h3>
+<pre class="wrap" tabindex="0" aria-label="Install and run"><code>npm install --save-exact @fjell/lib-sequelize@5.3.0
+node lib-sequelize.mjs</code></pre>
+<h3>Expected output</h3>
+<pre class="wrap output" tabindex="0" aria-label="Expected output"><code>0 false true</code></pre>
+</div>
+<div>
+<div class="source-head"><code>lib-sequelize.mjs</code><a href="lib-sequelize.mjs" download>Download source</a></div>
+<pre class="wrap" tabindex="0" aria-label="Example program"><code>import { stripSequelizeReferenceItems } from &quot;@fjell/lib-sequelize&quot;;
+
+const entry = {
+  merchantId: 0,
+  merchant: { key: { kt: &quot;merchant&quot;, pk: 0 }, name: &quot;Example&quot; },
+  cents: 1250
+};
+const stored = stripSequelizeReferenceItems(entry, [
+  { property: &quot;merchant&quot;, column: &quot;merchantId&quot;, kta: [&quot;merchant&quot;] }
+]);
+console.log(stored.merchantId, &quot;merchant&quot; in stored, &quot;merchant&quot; in entry);
+</code></pre>
+</div>
+</section>
 <section class="operation-chart" id="diagram" data-flow="lib-sequelize" aria-labelledby="flow-title-lib-sequelize">
 <div class="flow-head"><span>Compare outcomes</span><a href="https://getfjell.com/diagrams.html#flow-lib-sequelize">All diagrams →</a></div>
-<h2 id="flow-title-lib-sequelize">Which columns identify a posting?</h2>
+<h2 id="flow-title-lib-sequelize">Column selection for a composite key</h2>
 <div class="case-switch" role="group" aria-label="Compare outcomes for relational storage" hidden><button type="button" data-show="composite-identity" aria-controls="lib-sequelize-composite-identity">Composite identity</button><button type="button" data-show="local-id-alone" aria-controls="lib-sequelize-local-id-alone">Local ID alone</button></div>
 <div class="scenes" aria-live="polite" aria-atomic="true"><figure class="case" data-scenario="composite-identity" id="lib-sequelize-composite-identity">
 
@@ -44,50 +104,17 @@
 <figcaption><b>Local ID alone</b> A query by local number alone can select both postings. Include the owning statement and account when looking up a row.</figcaption>
 </figure></div>
 </section>
-<section class="spread">
-<div><div class="ey">In an application</div><h2>Map relationships to SQL</h2><p>A statement belongs to an account. A ledger row can reference both its statement and a merchant. Only the statement relationship scopes the entry. Define database constraints, the model’s primary attribute and association mappings explicitly. The normalized ledger example uses its own mapping.</p></div>
-<div><div class="ey">For people and agents</div><h2>Test the result</h2><p>Store entry zero under each of two statements. Check both associations, roll back a rejected change and verify the deletion policy. Install the driver for the dialect in use. SQLite is optional in 5.1.0.</p>
-<div class="links"><a href="https://getfjell.com/agents.html">Playbooks →</a><a href="https://getfjell.com/studio/index.html">Open Studio →</a></div></div>
-</section>
-<section id="setup" class="setup band">
-<div class="ey">Set up a project</div><h2>Choose your language</h2>
-<p>The Node.js command pins a published release. The Python and Rust links point to specific source revisions. Review the <a href="https://getfjell.com/languages.html#row-lib-sequelize">differences between editions</a>.</p>
-<div class="case-switch" role="group" aria-label="Choose an edition" hidden><button type="button" value="typescript" aria-controls="edition-typescript">TypeScript</button><button type="button" value="rust" aria-controls="edition-rust">Rust</button><button type="button" value="python" aria-controls="edition-python">Python</button></div>
-<div aria-live="polite"><div class="code-panel" data-variant="typescript" id="edition-typescript"><strong class="static-label">TypeScript</strong><pre><code data-npm="lib-sequelize"><!--email_off-->npm install --save-exact @fjell/lib-sequelize@5.2.0<!--/email_off--></code></pre>
-<p>Check your runtime and peer requirements in the <a href="https://github.com/fjellgrunn/lib-sequelize#readme">TypeScript package guide <svg class="external" aria-hidden="true" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.65">
-<path d="M3 13 13 3 M4 3h9v9"/></svg></a> and <a href="https://getfjell.com/v5-preview.html">Fjell 5 migration guide</a>.</p></div><div class="code-panel" data-variant="rust" id="edition-rust"><strong class="static-label">Rust</strong><pre><code data-cargo="lib-sequelize">fjell-lib-sql = { git = "https://github.com/fjellgrunn/rust-lib-sql", rev = "730a0b8bef386e710f690081aa667719a875a0b2", features = ["postgres"] }</code></pre>
-<p>SqliteStore and PostgresStore. Add the dependency under <code>[dependencies]</code> in <code>Cargo.toml</code> with Rust 1.89+. Use <code>fjell_lib_sql</code>. This configuration selects PostgreSQL. Use <code>sqlite</code> for the bundled driver.</p>
-<p><a href="https://github.com/fjellgrunn/rust-lib-sql">Rust source <svg class="external" aria-hidden="true" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.65">
-<path d="M3 13 13 3 M4 3h9v9"/></svg></a> · <a href="https://github.com/fjellgrunn/rust-lib-sql/blob/730a0b8bef386e710f690081aa667719a875a0b2/docs/playbooks.md">Playbook <svg class="external" aria-hidden="true" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.65">
-<path d="M3 13 13 3 M4 3h9v9"/></svg></a></p></div><div class="code-panel" data-variant="python" id="edition-python"><strong class="static-label">Python</strong><pre><code data-pip="lib-sequelize"><!--email_off-->python -m pip install 'fjell-lib-sql[postgres] @ git+https://github.com/fjellgrunn/python-lib-sql@f3514bd8d2bae6df3c2cd7302bc0349d8c1404b3'<!--/email_off--></code></pre>
-<p>SQLite and PostgreSQL via SqlStore. Install in an active Python 3.11+ virtual environment with Git. Import <code>fjell_lib_sql</code>. This command includes the psycopg 3 driver for PostgreSQL. For SQLite alone, omit <code>[postgres]</code>.</p>
-<p><a href="https://github.com/fjellgrunn/python-lib-sql">Python source <svg class="external" aria-hidden="true" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.65">
-<path d="M3 13 13 3 M4 3h9v9"/></svg></a> · <a href="https://github.com/fjellgrunn/python-lib-sql/blob/f3514bd8d2bae6df3c2cd7302bc0349d8c1404b3/docs/playbooks.md">Playbook <svg class="external" aria-hidden="true" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.65">
-<path d="M3 13 13 3 M4 3h9v9"/></svg></a></p></div></div></section>
-<section class="band spread" id="exercise">
-<div><div class="ey">Node.js Lab / @fjell/lib-sequelize</div>
-<h2>Can a direct save slip past a hook boundary?</h2><p>A real Sequelize model runs on a temporary PGlite database. Fjell rejects a direct save on a wrapped row. A separate Sequelize transaction sees its own change, then rolls back to shirt 7.</p>
-<div class="links"><a href="https://github.com/fjellgrunn/example-node/blob/a67a9797ed28874a4d0cb6c7c2512ea2673ae076/examples/lib-sequelize.mts">View the program <svg class="external" aria-hidden="true" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.65">
-<path d="M3 13 13 3 M4 3h9v9"/></svg></a><a href="https://github.com/fjellgrunn/example-node/releases/tag/v0.1.0">Get the lab <svg class="external" aria-hidden="true" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.65">
-<path d="M3 13 13 3 M4 3h9v9"/></svg></a></div></div>
-<div><div class="ey">Observed on Node 22 + 24</div><p><strong>The direct save was blocked. PGlite restored shirt 7 on rollback.</strong></p>
-<p>PGlite provides a single local PostgreSQL session. The wrapper emits an expected diagnostic. Test multi-session locking, deployed dialects and actual application hooks separately.</p></div></section>
-<section class="spread" id="decision">
-<div><div class="ey">Choosing a component</div><h2>When to use Sequelize</h2>
-<p>Use PostgreSQL or SQLite when relationships, indexes and an explicit transaction boundary drive the design.</p>
-<p>TypeScript maps Sequelize models. Native previews store JSON Items in a dedicated SQL schema. Existing normalized tables require an explicit mapping. Supply your dialect driver.</p>
-<div class="links"><a href="https://getfjell.com/navigator.html#choose">Compare options →</a><a href="https://getfjell.com/agents/lib-sequelize.json">For agents (JSON)</a></div></div>
-<div><div class="ey">Field Library / Concurrency</div>
-<h2>Can two writers both save an old version?</h2>
-<p>Put zero under two parents. Read each association, then roll back a rejected change and check the original rows.</p>
-<div class="links"><a href="https://getfjell.com/books.html#route-concurrency">Read the chapters →</a><a href="https://github.com/fjellgrunn/lib-sequelize/tree/9bde258dbc81aaef18c6a15874601fbca62bc97c">TypeScript v5.2.0 source <svg class="external" aria-hidden="true" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.65">
-<path d="M3 13 13 3 M4 3h9v9"/></svg></a></div></div>
-</section>
-<section class="band"><div class="ey">Library map</div>
-<h2>What connects to Sequelize?</h2>
-<a href="https://getfjell.com/architecture.html#part-lib-sequelize">See all the connections →</a>
-<div class="near"><a href="https://getfjell.com/lib.html"><img class="print" src="lib.webp" width="758" height="502" alt="" loading="lazy" decoding="async"><strong>Lib →</strong><span>Composes server-side operations with validators, lifecycle hooks, finders, actions and facets.</span></a><a href="https://getfjell.com/registry.html"><img class="print" src="registry.webp" width="758" height="502" alt="" loading="lazy" decoding="async"><strong>Registry →</strong><span>Connects configured instances by coordinate so related operations can find the right library.</span></a><a href="https://getfjell.com/lib-firestore.html"><img class="print" src="lib-firestore.webp" width="758" height="502" alt="" loading="lazy" decoding="async"><strong>Firestore →</strong><span>Provides Firestore-backed operations for primary and contained Items.</span></a></div>
+<section class="notes" id="decision">
+<div><h2>Map Items to SQL tables</h2>
+<p>Install the driver for your dialect. Version 5.3.0 adds opt-in PostgreSQL query observation with createQueryObserver. It collects bounded metrics and leaves index changes to the operator.</p>
+<h3>What to verify</h3><p>Insert entry 0 under two accounts and read each through a new connection. Exercise a rollback in a transaction, then verify both stored values. Check query count, result order and pagination with the actual dialect.</p>
+<p><a href="https://getfjell.com/lib-sequelize.html#reference-check">Implementation checks</a> · <a href="https://getfjell.com/agents.html#guide-lib-sequelize">API guide for agents</a></p>
+</div>
+<div><h2>Related libraries</h2><ul><li><a href="https://getfjell.com/lib.html">Validate a change before writing</a></li><li><a href="https://getfjell.com/registry.html">Resolve an operation by coordinate</a></li><li><a href="https://getfjell.com/lib-firestore.html">Document paths and write conditions</a></li></ul>
+<p><a href="https://getfjell.com/architecture.html#part-lib-sequelize">Dependencies</a> · <a href="https://getfjell.com/navigator.html#choose">Compare adapters</a></p>
+</div>
 </section>
 </main>
-<footer><a class="brand" href="https://getfjell.com/"><img alt="" width="45" height="45" src="fjell.svg">Fjell</a><a href="https://getfjell.com/v5-preview.html">Fjell 5 migration</a><a href="https://getfjell.com/diagrams.html">All diagrams</a><a href="https://getfjell.com/verification.html">Tested revisions</a></footer>
-</body></html>
+<footer><a href="https://getfjell.com/items.html">Items and keys</a><a href="https://getfjell.com/storage.html">Storage adapters</a><a href="https://getfjell.com/v5-preview.html">Fjell 5 migration</a><a href="https://getfjell.com/example-node.html#case-lib-sequelize">Node.js Lab</a><a href="https://getfjell.com/agents/lib-sequelize.json">API metadata (JSON)</a></footer>
+</body>
+</html>

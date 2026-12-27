@@ -13,7 +13,11 @@
       panel.querySelector(".static-label").hidden = true;
     }
   };
-  const follow = () => select(window.FjellLinks.current().searchParams.get("language"));
+  const follow = () => {
+    const address = window.FjellLinks.current();
+    const deep = /^#edition-(typescript|python|rust)$/.exec(address.hash);
+    select(deep?.[1] || address.searchParams.get("language"));
+  };
   for (const button of buttons) button.addEventListener("click", () => {
     select(button.value);
     const next = window.FjellLinks.current();
@@ -23,5 +27,6 @@
   });
   group.hidden = false;
   follow();
+  window.addEventListener("hashchange", follow);
   window.addEventListener("popstate", follow);
 })();

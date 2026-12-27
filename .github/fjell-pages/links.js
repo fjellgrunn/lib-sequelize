@@ -5,13 +5,13 @@ window.FjellLinks = (() => {
   const interval = 400;
   let credit = burst;
   let updated = performance.now();
-  let pending;
-  let timer;
+  let pending = null;
+  let timer = null;
 
   function cancel() {
-    clearTimeout(timer);
-    timer = undefined;
-    pending = undefined;
+    if (timer !== null) clearTimeout(timer);
+    timer = null;
+    pending = null;
   }
 
   function current() {
@@ -20,7 +20,7 @@ window.FjellLinks = (() => {
   }
 
   function flush() {
-    timer = undefined;
+    timer = null;
     if (!pending || location.href !== pending.from) return cancel();
     const now = performance.now();
     credit = Math.min(burst, credit + (now - updated) / interval);
@@ -30,7 +30,7 @@ window.FjellLinks = (() => {
       return;
     }
     const change = pending;
-    pending = undefined;
+    pending = null;
     credit--;
     if (change.push) history.pushState(null, '', change.href);
     else history.replaceState(history.state, '', change.href);
@@ -40,7 +40,7 @@ window.FjellLinks = (() => {
     if (url.href === location.href) return cancel();
     // An option changed on a newly selected chart belongs in that entry.
     pending = { href: url.href, from: location.href, push: push || !!pending?.push };
-    if (timer === undefined) flush();
+    if (timer === null) flush();
   }
 
   // Going Back or following a real link takes precedence over a pending update.
